@@ -166,41 +166,6 @@
   }
 }
 
-/* Delete confirmation */
-.modal_overlay {
-  position: fixed;
-  inset: 0;
-  z-index: 20;
-  display: grid;
-  place-items: center;
-  padding: 24px;
-  background: rgba(29, 43, 83, 0.45);
-  animation: overlay-in 200ms ease;
-}
-
-.modal_content {
-  width: min(420px, 100%);
-  padding: 28px;
-  border-radius: var(--radius-lg);
-  background: var(--paper);
-  animation: modal-in 240ms var(--ease-out);
-}
-
-.modal_content h2 {
-  font-size: 22px;
-}
-
-.modal_content p {
-  margin: 8px 0 24px;
-  color: var(--ink-soft);
-}
-
-.modal_actions {
-  display: flex;
-  justify-content: flex-end;
-  gap: 8px;
-}
-
 .btn-delete {
   background: var(--heart);
 }
@@ -211,10 +176,96 @@
   }
 }
 
-@keyframes overlay-in {
-  from { opacity: 0; }
+
+
+/* Clickable title, photo and "Read more" open the details */
+.vacation_image {
+  cursor: pointer;
 }
 
-@keyframes modal-in {
-  from { opacity: 0; transform: scale(0.96); }
+.vacation_open {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.vacation_more {
+  margin-top: 6px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--sea);
+  font: 600 14px var(--font-body);
+  cursor: pointer;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .vacation_open:hover,
+  .vacation_more:hover {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+}
+
+/* Details window */
+.dialog-panel.details {
+  position: relative;
+  width: min(560px, 100%);
+  padding: 0;
+}
+
+.details-image {
+  display: block;
+  width: 100%;
+  height: 260px;
+  object-fit: cover;
+  background: var(--line);
+}
+
+.details-close {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.92);
+  cursor: pointer;
+}
+
+.details-close svg {
+  stroke: var(--ink);
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+
+.details-body {
+  padding: 22px 24px 20px;
+}
+
+.details-body h2 {
+  font-size: 30px;
+}
+
+.details-description {
+  margin: 14px 0 0;
+  color: var(--ink-soft);
+  line-height: 1.6;
+}
+
+.details .vacation_stub {
+  padding: 16px 24px 22px;
+}
+
+.details .vacation_perforation::before,
+.details .vacation_perforation::after {
+  display: none;
 }

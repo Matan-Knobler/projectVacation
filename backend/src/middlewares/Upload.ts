@@ -1,7 +1,9 @@
+import fs from "fs";
 import multer from "multer";
 import path from "path";
 
 export const ASSETS_DIR = path.join(__dirname, "../../public/assets");
+fs.mkdirSync(ASSETS_DIR, { recursive: true });
 
 const ALLOWED_TYPES = ["image/jpeg", "image/png", "image/webp"];
 

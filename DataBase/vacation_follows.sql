@@ -38,6 +38,7 @@ CREATE TABLE `follows` (
 
 LOCK TABLES `follows` WRITE;
 /*!40000 ALTER TABLE `follows` DISABLE KEYS */;
+INSERT INTO `follows` VALUES (1,49),(1,52),(1,53),(3,48),(3,49),(3,53),(3,56),(4,49),(4,52),(4,57),(4,59),(5,53),(5,55),(5,56),(6,49),(6,51),(6,53),(7,48),(7,52),(7,56),(7,58),(8,49),(8,53),(8,54);
 /*!40000 ALTER TABLE `follows` ENABLE KEYS */;
 UNLOCK TABLES;
 /*!40103 SET TIME_ZONE=@OLD_TIME_ZONE */;

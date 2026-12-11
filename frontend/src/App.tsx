@@ -9,12 +9,15 @@ import { useSelector } from 'react-redux';
 import { RootState } from './redux/Store';
 import FollowersGraph from './components/FollowersChart/FollowersChart';
 import Page404 from './pages/Page404/Page404';
+import Toaster from './components/Toaster/Toaster';
+import { usePageTitle } from './utils/usePageTitle';
 
 const Layout = () => {
   const location = useLocation();
   const hideNavBar = ["/", "/register"].includes(location.pathname);
   const token = useSelector((state: RootState) => state.auth.token);
   const isAdmin = useSelector((state: RootState) => state.auth.user?.level);
+  usePageTitle();
 
   return (
     <div className='app'>
@@ -55,6 +58,7 @@ const Layout = () => {
           </Routes>
         </main>
       </div>
+      <Toaster />
     </div>
   );
 };

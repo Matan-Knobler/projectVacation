@@ -6,8 +6,10 @@ import { RootState, store } from '../../redux/Store';
 import { deleteVacationAction } from '../../redux/VacationReducer';
 import { api, imageUrl } from '../../utils/dbURL_key';
 import { destinationName } from '../../utils/format';
+import { toast } from '../../utils/toast';
 import { FollowVacation } from '../../Hooks/followhook';
-import TicketCard from './TicketCard';
+import Dialog from '../Dialog/Dialog';
+import TicketCard, { dateFormat, hideBrokenImage, nightsBetween } from './TicketCard';
 
 type VacationCardProps = {
   vacation: Vacation;
@@ -18,20 +20,23 @@ const VacationCard: React.FC<VacationCardProps> = ({ vacation }) => {
   const navigate = useNavigate();
   const { toggleFollow } = FollowVacation();
 
-  const [isModalOpen, setIsModalOpen] = useState(false);
+  const [dialog, setDialog] = useState<'none' | 'details' | 'delete'>('none');
   const [isSaving, setIsSaving] = useState(false);
   const name = destinationName(vacation.destination);
+  const nights = nightsBetween(vacation.startDate, vacation.endDate);
+  const close = () => setDialog('none');
 
   const handleConfirmDelete = async () => {
     setIsSaving(true);
     try {
       // The server also deletes the vacation's follows and image.
       await api.delete(`/vacations/${vacation.id}`);
+      toast(`${name} deleted`);
       store.dispatch(deleteVacationAction(vacation.id));
     } catch (error: any) {
-      console.log(error);
+      toast(`Could not delete ${name}. Try again.`, 'error');
       setIsSaving(false);
-      setIsModalOpen(false);
+      close();
     }
   };
 
@@ -41,19 +46,7 @@ const VacationCard: React.FC<VacationCardProps> = ({ vacation }) => {
     setIsSaving(false);
   };
 
-  const actions = isAdmin ? (
-    <div className="vacation_admin">
-      <button
-        className="btn btn-secondary"
-        onClick={() => navigate(`/editVacation/${vacation.id}`)}
-      >
-        Edit
-      </button>
-      <button className="btn btn-danger" onClick={() => setIsModalOpen(true)}>
-        Delete
-      </button>
-    </div>
-  ) : (
+  const followButton = (
     <button
       className="follow_button"
       aria-pressed={vacation.isFollowing}
@@ -68,6 +61,17 @@ const VacationCard: React.FC<VacationCardProps> = ({ vacation }) => {
     </button>
   );
 
+  const adminButtons = (
+    <div className="vacation_admin">
+      <button className="btn btn-secondary" onClick={() => navigate(`/editVacation/${vacation.id}`)}>
+        Edit
+      </button>
+      <button className="btn btn-danger" onClick={() => setDialog('delete')}>
+        Delete
+      </button>
+    </div>
+  );
+
   return (
     <>
       <TicketCard
@@ -76,36 +80,50 @@ const VacationCard: React.FC<VacationCardProps> = ({ vacation }) => {
         startDate={vacation.startDate}
         endDate={vacation.endDate}
         price={vacation.price}
-        imageSrc={imageUrl(vacation.image)}
-        actions={actions}
+        imageSrc={imageUrl(vacation.image, 800)}
+        actions={isAdmin ? adminButtons : followButton}
+        onOpen={() => setDialog('details')}
       />
 
-      {isModalOpen && (
-        <div
-          className="modal_overlay"
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby={`delete-${vacation.id}`}
-          onClick={(e) => e.target === e.currentTarget && setIsModalOpen(false)}
-          onKeyDown={(e) => e.key === 'Escape' && setIsModalOpen(false)}
-        >
-          <div className="modal_content">
-            <h2 id={`delete-${vacation.id}`}>Delete the {name} vacation?</h2>
-            <p>This also removes everyone who follows it. It can't be undone.</p>
-            <div className="modal_actions">
-              <button className="btn btn-secondary" onClick={() => setIsModalOpen(false)} autoFocus>
-                Cancel
-              </button>
-              <button
-                className="btn btn-primary btn-delete"
-                onClick={handleConfirmDelete}
-                disabled={isSaving}
-              >
-                {isSaving ? 'Deleting…' : 'Delete vacation'}
-              </button>
-            </div>
+      {dialog === 'details' && (
+        <Dialog labelledBy={`details-${vacation.id}`} onClose={close} className="details">
+          <img className="details-image" src={imageUrl(vacation.image, 1200)} alt={name} onError={hideBrokenImage} />
+          <button className="details-close" onClick={close} aria-label="Close" data-autofocus>
+            <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M6 6l12 12M18 6L6 18" />
+            </svg>
+          </button>
+          <div className="details-body">
+            <h2 id={`details-${vacation.id}`}>{name}</h2>
+            <p className="vacation_date">
+              {dateFormat(vacation.startDate)} – {dateFormat(vacation.endDate)}
+              <span className="vacation_nights">
+                {nights} {nights === 1 ? 'night' : 'nights'}
+              </span>
+            </p>
+            <p className="details-description">{vacation.description}</p>
           </div>
-        </div>
+          <div className="vacation_perforation" aria-hidden="true" />
+          <div className="vacation_stub">
+            <div className="vacation_price">${vacation.price.toLocaleString('en-US')}</div>
+            {isAdmin ? adminButtons : followButton}
+          </div>
+        </Dialog>
+      )}
+
+      {dialog === 'delete' && (
+        <Dialog labelledBy={`delete-${vacation.id}`} onClose={close}>
+          <h2 id={`delete-${vacation.id}`}>Delete the {name} vacation?</h2>
+          <p>This also removes everyone who follows it. It can't be undone.</p>
+          <div className="dialog-actions">
+            <button className="btn btn-secondary" onClick={close} data-autofocus>
+              Cancel
+            </button>
+            <button className="btn btn-primary btn-delete" onClick={handleConfirmDelete} disabled={isSaving}>
+              {isSaving ? 'Deleting…' : 'Delete vacation'}
+            </button>
+          </div>
+        </Dialog>
       )}
     </>
   );

@@ -15,7 +15,8 @@ import { AuthRequest } from "../middlewares/Auth";
 
 // Deletes an image from public/assets. A missing file is not an error.
 const removeImage = (image?: string) => {
-  if (!image) return;
+  // Sample vacations link to Unsplash; there's no file of ours to delete
+  if (!image || /^https?:\/\//.test(image)) return;
   const imagePath = path.join(ASSETS_DIR, path.basename(image));
   fs.unlink(imagePath, (err) => {
     if (err && err.code !== "ENOENT") console.error(err);
@@ -127,6 +128,14 @@ export const updateVacationController = async (req: Request, res: Response) => {
     if ("error" in parsed) {
       removeImage(req.file?.filename);
       return res.status(400).json({ error: parsed.error });
+    }
+
+    const sameName = await getVacationByDestination(parsed.destination);
+    if (sameName.some((v: any) => v.id !== id)) {
+      removeImage(req.file?.filename);
+      return res
+        .status(409)
+        .json({ error: "Another vacation already has this destination" });
     }
 
     // Keep the old image unless a new one was uploaded.

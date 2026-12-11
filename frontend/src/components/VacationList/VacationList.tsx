@@ -4,6 +4,7 @@ import { RootState, store } from '../../redux/Store';
 import { getVacationsAction } from '../../redux/VacationReducer';
 import { api } from '../../utils/dbURL_key';
 import VacationCard from '../VacationCard/VacationCard';
+import { Vacation } from '../../models/Vacation';
 import './VacationList.css';
 
 interface Filters {
@@ -17,6 +18,14 @@ const FILTERS: { key: keyof Filters; label: string }[] = [
   { key: 'inProgress', label: 'Happening now' },
   { key: 'notStarted', label: 'Upcoming' },
 ];
+
+const SORTS = {
+  date: { label: 'Soonest first', compare: (a: Vacation, b: Vacation) => a.startDate.localeCompare(b.startDate) },
+  priceLow: { label: 'Price: low to high', compare: (a: Vacation, b: Vacation) => a.price - b.price },
+  priceHigh: { label: 'Price: high to low', compare: (a: Vacation, b: Vacation) => b.price - a.price },
+  popular: { label: 'Most followed', compare: (a: Vacation, b: Vacation) => b.followersCount - a.followersCount },
+};
+type SortKey = keyof typeof SORTS;
 
 const ITEMS_PER_PAGE = 9;
 
@@ -32,6 +41,8 @@ const VacationList = () => {
     inProgress: false,
     notStarted: false,
   });
+  const [search, setSearch] = useState('');
+  const [sort, setSort] = useState<SortKey>('date');
   const [currentPage, setCurrentPage] = useState(1);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState('');
@@ -51,7 +62,9 @@ const VacationList = () => {
   const filteredVacations = useMemo(() => {
     const now = today();
     const anyFilter = filters.favorites || filters.inProgress || filters.notStarted;
+    const query = search.trim().toLowerCase();
     const matches = vacations.filter((vacation) => {
+      if (query && !vacation.destination.toLowerCase().includes(query)) return false;
       if (!anyFilter) return true;
       const start = vacation.startDate.slice(0, 10);
       const end = vacation.endDate.slice(0, 10);
@@ -61,8 +74,8 @@ const VacationList = () => {
         (filters.notStarted && start > now)
       );
     });
-    return [...matches].sort((a, b) => a.startDate.localeCompare(b.startDate));
-  }, [vacations, filters]);
+    return [...matches].sort(SORTS[sort].compare);
+  }, [vacations, filters, search, sort]);
 
   const totalPages = Math.max(1, Math.ceil(filteredVacations.length / ITEMS_PER_PAGE));
   const page = Math.min(currentPage, totalPages); // stays valid after a delete
@@ -99,6 +112,8 @@ const VacationList = () => {
         <p className="vacations-empty">
           {vacations.length === 0
             ? 'No vacations yet.'
+            : search
+            ? `No vacations match “${search}”. Try another destination.`
             : 'No vacations match these filters. Turn a filter off to see more.'}
         </p>
       );
@@ -124,6 +139,25 @@ const VacationList = () => {
             </p>
           )}
         </div>
+      </header>
+
+      <div className="toolbar">
+        <div className="search">
+          <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="11" cy="11" r="6.5" />
+            <path d="M16 16l4 4" />
+          </svg>
+          <input
+            type="search"
+            placeholder="Search destinations"
+            aria-label="Search destinations"
+            value={search}
+            onChange={(e) => {
+              setSearch(e.target.value);
+              setCurrentPage(1);
+            }}
+          />
+        </div>
         {!isAdmin && (
           <div className="filters" role="group" aria-label="Filter vacations">
             {FILTERS.map((filter) => (
@@ -138,7 +172,17 @@ const VacationList = () => {
             ))}
           </div>
         )}
-      </header>
+        <label className="sort">
+          <span>Sort</span>
+          <select value={sort} onChange={(e) => setSort(e.target.value as SortKey)}>
+            {Object.entries(SORTS).map(([key, option]) => (
+              <option key={key} value={key}>
+                {option.label}
+              </option>
+            ))}
+          </select>
+        </label>
+      </div>
 
       {renderContent()}
 

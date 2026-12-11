@@ -1,11 +1,13 @@
 # Vacations Website
 
+[![CI](https://github.com/Matan-Knobler/projectVacation/actions/workflows/ci.yml/badge.svg)](https://github.com/Matan-Knobler/projectVacation/actions/workflows/ci.yml)
+
 A fullstack web app for browsing and following vacation deals, built as the final project of the John Bryce Fullstack Developer course.
 
 ## Features
 
 - User registration and login with JWT authentication and bcrypt password hashing
-- Users can browse vacations, filter them (following, happening now, upcoming) and follow or unfollow the ones they like
+- Users can browse vacations, search by destination, sort them, filter them (following, happening now, upcoming), open the full details and follow or unfollow the ones they like
 - Admin can add, edit and delete vacations, with drag-and-drop image upload and a live preview of the card
 - Followers page for the admin: summary, bar chart with an average line and tooltips, table view and CSV export
 
@@ -47,6 +49,24 @@ DataBase/   MySQL table definitions and sample vacations
 | POST | `/follows/:vacationId` | user | Follow a vacation, returns the new count |
 | DELETE | `/follows/:vacationId` | user | Unfollow a vacation, returns the new count |
 
+## Demo accounts
+
+The sample data in `DataBase/` includes two accounts:
+
+| Role | Email | Password |
+| --- | --- | --- |
+| Traveler | `demo@vacations.dev` | `demo1234` |
+| Admin | `admin@vacations.dev` | `admin1234` |
+
+## Tests
+
+The backend has API tests (Jest + Supertest) that run without a database: authentication, admin-only routes, SQL injection, validation and follows. GitHub Actions runs them, plus the frontend build, on every push.
+
+```
+cd backend
+npm test
+```
+
 ## Running locally
 
 1. Create a MySQL database (for example `vacation`) and import the files in `DataBase/` in this order: `vacation_users.sql`, `vacation_vacations.sql`, `vacation_follows.sql`.
@@ -63,4 +83,8 @@ DataBase/   MySQL table definitions and sample vacations
    npm install
    npm start
    ```
-5. Register a user in the app. To make it an admin, set its `level` to `1` in the `users` table and log in again.
+5. Log in with one of the demo accounts above, or register a new user. To make a user an admin, set its `level` to `1` in the `users` table and log in again.
+
+## Credits
+
+Sample vacation photos are from [Unsplash](https://unsplash.com) (Unsplash License) and load directly from Unsplash.

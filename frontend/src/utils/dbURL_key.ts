@@ -5,7 +5,16 @@ import { store } from "../redux/Store";
 // Set REACT_APP_API_URL in frontend/.env to point at another server.
 export const API_URL = process.env.REACT_APP_API_URL || "http://localhost:4000";
 
-export const imageUrl = (image: string) => `${API_URL}/assets/${image}`;
+// Sample vacations use Unsplash photo links; uploaded ones are files on our server.
+// For Unsplash, ask for an image just wide enough for where it's shown.
+export const imageUrl = (image: string, width = 1200) => {
+  if (/^https?:\/\//.test(image)) {
+    return image.includes("images.unsplash.com")
+      ? image.replace(/([?&])w=\d+/, `$1w=${width}`)
+      : image;
+  }
+  return `${API_URL}/assets/${image}`;
+};
 
 export const api = axios.create({
   baseURL: API_URL,

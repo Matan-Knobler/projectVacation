@@ -31,6 +31,15 @@ export const verifyToken = (
   }
 };
 
+// Rejects requests whose :id is not a positive whole number.
+export const validateId = (req: Request, res: Response, next: NextFunction) => {
+  const id = Number(req.params.id ?? req.params.vacationId);
+  if (!Number.isInteger(id) || id < 1) {
+    return res.status(400).json({ error: "Invalid id" });
+  }
+  next();
+};
+
 // Must run after verifyToken. Only lets admins (level 1) through.
 export const verifyAdmin = (
   req: AuthRequest,

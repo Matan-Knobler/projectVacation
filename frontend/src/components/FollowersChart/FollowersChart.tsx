@@ -4,7 +4,7 @@ import { RootState, store } from "../../redux/Store";
 import { getVacationsAction } from "../../redux/VacationReducer";
 import { api, imageUrl } from "../../utils/dbURL_key";
 import { destinationName } from "../../utils/format";
-import { dateFormat } from "../VacationCard/TicketCard";
+import { dateFormat, hideBrokenImage } from "../VacationCard/TicketCard";
 import "./FollowersChart.css";
 
 // Round the axis up to a clean number so the ticks are whole
@@ -41,7 +41,7 @@ export default function FollowersGraph() {
         .map((v) => ({
           id: v.id,
           name: destinationName(v.destination),
-          image: imageUrl(v.image),
+          image: imageUrl(v.image, 96),
           dates: `${dateFormat(v.startDate)} – ${dateFormat(v.endDate)}`,
           count: v.followersCount,
         }))
@@ -154,7 +154,7 @@ export default function FollowersGraph() {
                   onBlur={() => setActive(null)}
                 >
                   <div className="bars-label">
-                    <img src={r.image} alt="" />
+                    <img src={r.image} alt="" onError={hideBrokenImage} />
                     <span>{r.name}</span>
                   </div>
                   <div className="bars-track">

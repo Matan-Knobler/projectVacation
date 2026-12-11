@@ -1,4 +1,4 @@
-import { ReactNode } from 'react';
+import React, { ReactNode } from 'react';
 import { destinationName } from '../../utils/format';
 import './VacationCard.css';
 
@@ -10,6 +10,7 @@ type TicketCardProps = {
   price: number | string;
   imageSrc?: string;
   actions?: ReactNode; // what goes next to the price: follow button or admin buttons
+  onOpen?: () => void; // open the full details
 };
 
 // "2027-07-31" -> "31 Jul 2027"
@@ -27,6 +28,11 @@ export const nightsBetween = (start: string, end: string) => {
   return Math.round(ms / 86_400_000);
 };
 
+// If a photo can't load, show the plain gray area instead of a broken-image icon
+export const hideBrokenImage = (e: React.SyntheticEvent<HTMLImageElement>) => {
+  e.currentTarget.style.visibility = 'hidden';
+};
+
 const isDate = (value: string) => /^\d{4}-\d{2}-\d{2}/.test(value || '');
 
 // The look of a vacation, like a ticket: photo, destination, dates, tear line, price.
@@ -39,6 +45,7 @@ const TicketCard = ({
   price,
   imageSrc,
   actions,
+  onOpen,
 }: TicketCardProps) => {
   const hasDates = isDate(startDate) && isDate(endDate);
   const nights = hasDates ? nightsBetween(startDate, endDate) : 0;
@@ -46,12 +53,20 @@ const TicketCard = ({
 
   return (
     <article className="vacationCard">
-      <div className="vacation_image">
-        {imageSrc && <img alt={name} src={imageSrc} loading="lazy" />}
+      <div className="vacation_image" onClick={onOpen}>
+        {imageSrc && <img alt={name} src={imageSrc} loading="lazy" onError={hideBrokenImage} />}
       </div>
 
       <div className="vacation_body">
-        <h2 className="vacation_title">{name || 'Destination'}</h2>
+        <h2 className="vacation_title">
+          {onOpen ? (
+            <button className="vacation_open" onClick={onOpen}>
+              {name}
+            </button>
+          ) : (
+            name || 'Destination'
+          )}
+        </h2>
         <p className="vacation_date">
           {hasDates ? (
             <>
@@ -67,6 +82,11 @@ const TicketCard = ({
           )}
         </p>
         <p className="vacation_description">{description || 'Description'}</p>
+        {onOpen && (
+          <button className="vacation_more" onClick={onOpen} aria-label={`Read more about ${name}`}>
+            Read more
+          </button>
+        )}
       </div>
 
       {/* Tear line, like the stub of a ticket */}

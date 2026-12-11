@@ -7,6 +7,8 @@ import { getVacationsAction } from '../../redux/VacationReducer';
 import { RootState, store } from '../../redux/Store';
 import { Vacation } from '../../models/Vacation';
 import TicketCard from '../VacationCard/TicketCard';
+import { toast } from '../../utils/toast';
+import { destinationName } from '../../utils/format';
 import './VacationForm.css';
 
 interface VacationFormData {
@@ -95,8 +97,10 @@ const VacationForm: React.FC = () => {
     try {
       if (isEdit) {
         await api.put(`/vacations/${id}`, formData);
+        toast('Changes saved');
       } else {
         await api.post('/vacations', formData);
+        toast(`${destinationName(data.destination)} added`);
       }
       navigate('/home');
     } catch (error: any) {
