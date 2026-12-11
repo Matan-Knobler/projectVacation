@@ -1,9 +1,10 @@
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Vacation } from '../../models/Vacation';
 import { RootState, store } from '../../redux/Store';
 import { deleteVacationAction } from '../../redux/VacationReducer';
-import { api } from '../../utils/dbURL_key';
+import { removeAllFollowersAction } from '../../redux/FollowReducer';
+import { api, imageUrl } from '../../utils/dbURL_key';
 import { useSelector } from 'react-redux';
 import './VacationCard.css';
 import { FollowVacation } from '../../Hooks/followhook';
@@ -19,34 +20,25 @@ const dateFormat = (date: string) => {
 
 const VacationCard: React.FC<VacationCardProps> = (props) => {
   const user = useSelector((state: RootState) => state.auth.user);
-  const isAdmin = user?.level === 1 ? true : false;
+  const isAdmin = user?.level === 1;
 
   const navigate = useNavigate();
 
   const followers = useSelector((state: RootState) => state.follows.follows);
-  const {
-    addFollow,
-    removeFollow,
-    getAllFollowers,
-    removeAllVacationFollowers,
-  } = FollowVacation();
+  const { addFollow, removeFollow } = FollowVacation();
   const currentUserId = user?.id || 0;
 
-  const isVacationFollowed = followers.some(
+  // Read straight from the store, so it always matches the latest follows.
+  const isFollowing = followers.some(
     (follow) =>
       follow.vacationId === props.vacation.id && follow.userId === currentUserId
   );
 
-  const [isFollowing, setIsFollowing] = useState(isVacationFollowed);
   const [isModalOpen, setIsModalOpen] = useState(false);
 
   const followCount = followers.filter(
     (f) => f.vacationId === props.vacation.id
   ).length;
-
-  useEffect(() => {
-    getAllFollowers();
-  }, []);
 
   const handleDelete = async () => {
     setIsModalOpen(true);
@@ -54,10 +46,11 @@ const VacationCard: React.FC<VacationCardProps> = (props) => {
 
   const handleConfirmDelete = async () => {
     try {
-      await removeAllVacationFollowers(props.vacation.id);
+      // The server also deletes the vacation's follows.
       const response = await api.delete(`/vacations/${props.vacation.id}`);
       if (response.status === 200) {
         store.dispatch(deleteVacationAction(props.vacation.id));
+        store.dispatch(removeAllFollowersAction(props.vacation.id));
       }
     } catch (error: any) {
       console.log(error);
@@ -79,7 +72,6 @@ const VacationCard: React.FC<VacationCardProps> = (props) => {
     } else {
       await addFollow(currentUserId, props.vacation.id);
     }
-    setIsFollowing(!isFollowing);
   };
 
   return (
@@ -131,7 +123,7 @@ const VacationCard: React.FC<VacationCardProps> = (props) => {
       <div className="vacation_image">
         <img
           alt="vacation"
-          src={`http://localhost:4000/assets/${props.vacation.image}`}
+          src={imageUrl(props.vacation.image)}
           loading="lazy"
         />
       </div>

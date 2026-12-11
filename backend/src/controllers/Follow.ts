@@ -1,58 +1,58 @@
-import { Request, Response } from "express";
-import { Follower } from "../models/Follow";
+import { Response } from "express";
+import { AuthRequest } from "../middlewares/Auth";
 import {
   addFollower,
   removeFollower,
-  removeAllFollowers,
   getAllFollowers,
 } from "../logic/FollowLogic";
 
-export const addFollowerController = async (req: Request, res: Response) => {
-  const userId = parseInt(req.params.userId);
-  const vacationId = parseInt(req.params.vacationId);
+// The user id always comes from the verified token, never from the URL,
+// so users can only follow or unfollow on their own behalf.
+
+export const addFollowerController = async (req: AuthRequest, res: Response) => {
+  const userId = req.user!.id;
+  const vacationId = Number(req.params.vacationId);
+  if (!Number.isInteger(vacationId)) {
+    return res.status(400).json({ message: "Invalid vacation id" });
+  }
 
   try {
     await addFollower(userId, vacationId);
-    res.status(200).json({ message: "Follower added successfully." });
+    res.status(200).json({ userId, vacationId });
   } catch (err: any) {
-    res.status(500).json({ message: err.message });
+    console.error(err);
+    res.status(500).json({ message: "Could not follow vacation" });
   }
 };
 
-export const removeFollowerController = async (req: Request, res: Response) => {
-  const userId = parseInt(req.params.userId);
-  const vacationId = parseInt(req.params.vacationId);
+export const removeFollowerController = async (
+  req: AuthRequest,
+  res: Response
+) => {
+  const userId = req.user!.id;
+  const vacationId = Number(req.params.vacationId);
+  if (!Number.isInteger(vacationId)) {
+    return res.status(400).json({ message: "Invalid vacation id" });
+  }
 
   try {
     await removeFollower(userId, vacationId);
-    res.status(200).json({ message: "Follower removed successfully." });
+    res.status(200).json({ userId, vacationId });
   } catch (err: any) {
-    res.status(500).json({ message: err.message });
-  }
-};
-
-export const removeAllFollowersController = async (
-  req: Request,
-  res: Response
-) => {
-  const { vacationId } = req.params;
-
-  try {
-    await removeAllFollowers(Number(vacationId));
-    res.status(200).json({ message: "All followers removed successfully." });
-  } catch (err: any) {
-    res.status(500).json({ message: err.message });
+    console.error(err);
+    res.status(500).json({ message: "Could not unfollow vacation" });
   }
 };
 
 export const getAllFollowersController = async (
-  req: Request,
+  req: AuthRequest,
   res: Response
 ) => {
   try {
     const followers = await getAllFollowers();
     res.status(200).json(followers);
   } catch (err: any) {
-    res.status(500).json({ message: err.message });
+    console.error(err);
+    res.status(500).json({ message: "Could not load followers" });
   }
 };

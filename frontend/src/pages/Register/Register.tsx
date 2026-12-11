@@ -1,6 +1,7 @@
-import axios from "axios";
+import { useState } from "react";
 import { useForm, SubmitHandler } from "react-hook-form";
 import { NavLink, useNavigate } from "react-router-dom";
+import { api, errorMessage } from "../../utils/dbURL_key";
 
 type FormData = {
   firstName: string;
@@ -16,16 +17,15 @@ const Register = () => {
     formState: { errors },
   } = useForm<FormData>();
   const navigate = useNavigate();
+  const [serverError, setServerError] = useState("");
 
   const submit: SubmitHandler<FormData> = async (data) => {
+    setServerError("");
     try {
-      const response = await axios.post("http://localhost:4000/auth/register", {
-        ...data,
-      });
-      console.log(response);
+      await api.post("/auth/register", data);
       navigate("/");
     } catch (error) {
-      console.log(error);
+      setServerError(errorMessage(error, "Registration failed"));
     }
   };
 
@@ -87,6 +87,7 @@ const Register = () => {
           {errors.password && <p className="error">{errors.password.message}</p>}
 
           <button type="submit">Register</button>
+          {serverError && <p>{serverError}</p>}
         </form>
         <p>
           Already have an account? <NavLink to="/">Login</NavLink>

@@ -1,9 +1,10 @@
-import { useSelector, useDispatch } from 'react-redux';
+import { useSelector } from 'react-redux';
 import { RootState, store } from '../../redux/Store';
 import { getVacationsAction } from '../../redux/VacationReducer';
 import { api } from '../../utils/dbURL_key';
 import { ChangeEvent, useEffect, useState } from 'react';
 import VacationCard from '../VacationCard/VacationCard';
+import { FollowVacation } from '../../Hooks/followhook';
 import './VacationList.css';
 
 interface CheckState {
@@ -16,8 +17,8 @@ const VacationList = () => {
   const vacations = useSelector((state: RootState) => state.vacation.vacations);
   const followers = useSelector((state: RootState) => state.follows.follows);
   const currentUser = useSelector((state: RootState) => state.auth.user);
-  const user = useSelector((state: RootState) => state.auth.user);
-  const isAdmin = user?.level === 1 ? true : false;
+  const isAdmin = currentUser?.level === 1;
+  const { getAllFollowers } = FollowVacation();
 
   const [checked, setChecked] = useState<CheckState>({
     favorites: false,
@@ -75,7 +76,7 @@ const VacationList = () => {
 
       setFilteredVacations(sortedVacations);
     } else {
-      const sortedVacations = vacations.sort(
+      const sortedVacations = [...vacations].sort(
         (a, b) =>
           new Date(a.startDate).getTime() - new Date(b.startDate).getTime()
       );
@@ -94,8 +95,11 @@ const VacationList = () => {
     }
   };
 
+  // Load vacations and follows once for the whole list (not once per card).
   useEffect(() => {
     getVacations();
+    getAllFollowers();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const handlePrevPage = () => {

@@ -1,81 +1,53 @@
-import express from "express";
-import bodyParser from "body-parser";
+import express, { NextFunction, Request, Response } from "express";
 import cors from "cors";
 import dotenv from "dotenv";
 import helmet from "helmet";
-import path from "path";
 import multer from "multer";
-import mysql from "mysql";
 import AuthRoutes from "./src/routes/Auth";
 import VacationRoutes from "./src/routes/Vacation";
 import followerRoutes from "./src/routes/Follow";
-import logic from "./src/logic/MysqlTableLogic";
-import {
-  createVacation,
-  updateVacationController,
-} from "./src/controllers/Vacation";
-import { verifyToken } from "./src/middlewares/Auth";
+import tableLogic from "./src/logic/MysqlTableLogic";
+import { ASSETS_DIR } from "./src/middlewares/Upload";
 
 dotenv.config();
 
-if (!process.env.DB_PORT) {
-  console.error("Missing DB_PORT!!!");
+const REQUIRED_ENV = ["DB_HOST", "DB_PORT", "DB_DATABASE", "DB_USER", "JWT_SECRET"];
+const missing = REQUIRED_ENV.filter((key) => !process.env[key]);
+if (missing.length > 0) {
+  console.error(`Missing environment variables: ${missing.join(", ")}`);
   process.exit(1);
-}
-
-export interface Request {
-  file: any;
 }
 
 const app = express();
 app.use(helmet());
 app.use(helmet.crossOriginResourcePolicy({ policy: "cross-origin" }));
-app.use(cors());
-app.use(bodyParser.json());
-app.use(bodyParser.urlencoded({ extended: true }));
-app.use("/assets", express.static(path.join(__dirname, "public/assets")));
-
-const storage = multer.diskStorage({
-  destination: function (req, file, cb) {
-    cb(null, "public/assets");
-  },
-  filename: function (req, file, cb) {
-    cb(null, Date.now() + path.extname(file.originalname));
-  },
-});
-export const upload = multer({ storage });
-
-app.post("/vacations/", verifyToken, upload.single("image"), createVacation);
-app.put(
-  "/vacations/:id",
-  verifyToken,
-  upload.single("image"),
-  updateVacationController
-);
+app.use(cors({ origin: process.env.CLIENT_URL || "http://localhost:3000" }));
+app.use(express.json());
+app.use(express.urlencoded({ extended: true }));
+app.use("/assets", express.static(ASSETS_DIR));
 
 app.use("/auth", AuthRoutes);
 app.use("/vacations", VacationRoutes);
 app.use("/follows", followerRoutes);
 
-logic.createFollowsTable();
-logic.createVacationsTable();
-logic.createUsersTable();
-
-const connection = mysql.createConnection({
-  host: process.env.DB_HOST,
-  user: process.env.DB_USER,
-  password: process.env.DB_PASSWORD,
-  database: process.env.DB_DATABASE,
-});
-
-connection.connect((err) => {
-  if (err) {
-    console.log("Error connecting to Db", err);
-    return;
+// Turns upload errors (wrong file type, file too large) into a 400 response.
+app.use((err: any, req: Request, res: Response, next: NextFunction) => {
+  if (err instanceof multer.MulterError || err?.message?.startsWith("Only")) {
+    return res.status(400).json({ error: err.message });
   }
-  console.log("Connection established");
-
-  const PORT = process.env.PORT || 5000;
-
-  app.listen(PORT, () => console.log(`Server Port: ${PORT}`));
+  console.error(err);
+  res.status(500).json({ error: "Something went wrong" });
 });
+
+const PORT = process.env.PORT || 4000;
+
+tableLogic
+  .createTables()
+  .then(() => {
+    console.log("Connected to database");
+    app.listen(PORT, () => console.log(`Server running on port ${PORT}`));
+  })
+  .catch((err) => {
+    console.error("Could not connect to the database", err);
+    process.exit(1);
+  });

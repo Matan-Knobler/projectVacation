@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { useForm, SubmitHandler } from 'react-hook-form';
 import { useNavigate, useParams } from 'react-router-dom';
-import { api } from '../../utils/dbURL_key';
+import { api, errorMessage, imageUrl } from '../../utils/dbURL_key';
 import { updateVacationAction } from '../../redux/VacationReducer';
 import { RootState, store } from '../../redux/Store';
 import { Vacation } from '../../models/Vacation';
@@ -28,6 +28,7 @@ const VacationForm: React.FC = () => {
   const navigate = useNavigate();
   const vacations = useSelector((state: RootState) => state.vacation.vacations);
   const [vacationValue, setVacationValue] = useState<Vacation | null>();
+  const [serverError, setServerError] = useState('');
   const [selectedImage, setSelectedImage] = useState<string | undefined>(
     vacationValue?.image as string
   );
@@ -46,7 +47,7 @@ const VacationForm: React.FC = () => {
 
   useEffect(() => {
     if (vacationValue && vacationValue.image) {
-      setSelectedImage(`http://localhost:4000/assets/${vacationValue.image}`);
+      setSelectedImage(imageUrl(vacationValue.image));
     }
   }, [vacationValue]);
 
@@ -72,7 +73,7 @@ const VacationForm: React.FC = () => {
 
       setVacationValue(formattedVacation);
     }
-  }, [id, vacations, setValue]);
+  }, [id, isEdit, vacations, setValue]);
 
   const dateFormat = (date: string) => {
     return date.split('T')[0];
@@ -85,10 +86,10 @@ const VacationForm: React.FC = () => {
     formData.append('startDate', data.startDate);
     formData.append('endDate', data.endDate);
     formData.append('price', String(data.price));
-    formData.append(
-      'image',
-      typeof data.image === 'string' ? data.image : data.image[0]
-    );
+    // Only send a file if a new image was chosen; otherwise the server keeps the old one.
+    if (typeof data.image !== 'string' && data.image?.[0]) {
+      formData.append('image', data.image[0]);
+    }
     return formData;
   };
 
@@ -100,7 +101,7 @@ const VacationForm: React.FC = () => {
         navigate('/home');
       }
     } catch (error: any) {
-      console.log(error);
+      setServerError(errorMessage(error, 'Could not add vacation'));
     }
   };
 
@@ -113,17 +114,20 @@ const VacationForm: React.FC = () => {
         navigate('/home');
       }
     } catch (error: any) {
-      console.log(error);
+      setServerError(errorMessage(error, 'Could not save vacation'));
     }
   };
 
   const submit: SubmitHandler<VacationFormData> = (data) => {
+    setServerError('');
     if (isEdit) {
       onEdit(data);
     } else {
       onAdd(data);
     }
   };
+
+  const imageField = register('image', { required: !isEdit });
 
   return (
     <div className="form">
@@ -160,9 +164,13 @@ const VacationForm: React.FC = () => {
         {errors.endDate && <p className="error">End date is required</p>}
 
         <input
-          {...register('image')}
+          {...imageField}
           type="file"
-          onChange={displayImg}
+          accept="image/jpeg,image/png,image/webp"
+          onChange={(e) => {
+            imageField.onChange(e); // let react-hook-form store the file
+            displayImg(e); // and show a preview
+          }}
         />
 
         <img
@@ -171,6 +179,7 @@ const VacationForm: React.FC = () => {
           alt=""
           style={{ borderRadius: '10px', width: '100%', paddingBottom: '20px' }}
         />
+        {errors.image && <p className="error">Image is required</p>}
 
         <input
           {...register('price', { required: true, min: 1, max: 10000 })}
@@ -188,10 +197,12 @@ const VacationForm: React.FC = () => {
           <p className="error">Price must be less than or equal to 10000</p>
         )}
 
+        {serverError && <p className="error">{serverError}</p>}
+
         <div className="formButtons">
           <div></div>
           <button className='Add_button' type="submit">{isEdit ? 'Save' : 'Add'}</button>
-          <button className='Cancel_button' onClick={() => navigate('/home')}>Cancel</button>
+          <button className='Cancel_button' type="button" onClick={() => navigate('/home')}>Cancel</button>
         </div>
       </form>
     </div>
