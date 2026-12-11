@@ -5,13 +5,13 @@ A fullstack web app for browsing and following vacation deals, built as the fina
 ## Features
 
 - User registration and login with JWT authentication and bcrypt password hashing
-- Users can browse vacations, filter them (favorites, in progress, not started) and follow or unfollow the ones they like
-- Admin can add, edit and delete vacations, including image upload
-- Chart of how many followers each vacation has (Chart.js), with CSV export
+- Users can browse vacations, filter them (following, happening now, upcoming) and follow or unfollow the ones they like
+- Admin can add, edit and delete vacations, with drag-and-drop image upload and a live preview of the card
+- Followers page for the admin: summary, bar chart with an average line and tooltips, table view and CSV export
 
 ## Tech stack
 
-- **Frontend:** React, TypeScript, Redux Toolkit, React Hook Form, Axios, Chart.js
+- **Frontend:** React, TypeScript, Redux Toolkit, React Hook Form, Axios (the chart is plain HTML/CSS, no chart library)
 - **Backend:** Node.js, Express, TypeScript, JWT, bcrypt, Multer
 - **Database:** MySQL
 
@@ -21,6 +21,8 @@ A fullstack web app for browsing and following vacation deals, built as the fina
 - Admin-only routes are checked on the server (`verifyAdmin` middleware), not only hidden in the UI
 - The user id for follow / unfollow comes from the verified token, not from the URL
 - Tokens expire after one day; an expired token logs the user out
+- Login and register are rate limited (20 attempts per 15 minutes)
+- Users only see follower counts, not which user follows which vacation
 - Login gives the same answer for an unknown email and a wrong password
 - Image uploads are limited to JPEG / PNG / WebP up to 5MB
 
@@ -38,13 +40,12 @@ DataBase/   MySQL table definitions and sample vacations
 | --- | --- | --- | --- |
 | POST | `/auth/register` | public | Create a user |
 | POST | `/auth/login` | public | Log in, returns user + JWT |
-| GET | `/vacations` | user | List all vacations |
+| GET | `/vacations` | user | List all vacations, each with `followersCount` and `isFollowing` |
 | POST | `/vacations` | admin | Add a vacation (multipart, with `image`) |
 | PUT | `/vacations/:id` | admin | Edit a vacation (new `image` is optional) |
 | DELETE | `/vacations/:id` | admin | Delete a vacation, its image and its follows |
-| GET | `/follows` | user | List all follows |
-| POST | `/follows/:vacationId` | user | Follow a vacation |
-| DELETE | `/follows/:vacationId` | user | Unfollow a vacation |
+| POST | `/follows/:vacationId` | user | Follow a vacation, returns the new count |
+| DELETE | `/follows/:vacationId` | user | Unfollow a vacation, returns the new count |
 
 ## Running locally
 

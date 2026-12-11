@@ -15,7 +15,7 @@ const Login: React.FC = () => {
   const {
     register,
     handleSubmit,
-    formState: { errors },
+    formState: { errors, isSubmitting },
   } = useForm<FormData>();
 
   const navigate = useNavigate();
@@ -70,8 +70,8 @@ const Login: React.FC = () => {
           {errors.password && <p className="error">{errors.password.message}</p>}
         </div>
         {serverError && <p className="form-error">{serverError}</p>}
-        <button type="submit" className="btn btn-primary">
-          Log in
+        <button type="submit" className="btn btn-primary" disabled={isSubmitting}>
+          {isSubmitting ? "Logging in…" : "Log in"}
         </button>
       </form>
       <p className="auth-switch">

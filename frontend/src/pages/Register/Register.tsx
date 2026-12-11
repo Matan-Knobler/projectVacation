@@ -3,6 +3,8 @@ import { useForm, SubmitHandler } from "react-hook-form";
 import { NavLink, useNavigate } from "react-router-dom";
 import { api, errorMessage } from "../../utils/dbURL_key";
 import AuthLayout from "../../components/AuthLayout/AuthLayout";
+import { store } from "../../redux/Store";
+import { setLoginAction } from "../../redux/AuthReducer";
 
 type FormData = {
   firstName: string;
@@ -15,7 +17,7 @@ const Register = () => {
   const {
     register,
     handleSubmit,
-    formState: { errors },
+    formState: { errors, isSubmitting },
   } = useForm<FormData>();
   const navigate = useNavigate();
   const [serverError, setServerError] = useState("");
@@ -24,7 +26,13 @@ const Register = () => {
     setServerError("");
     try {
       await api.post("/auth/register", data);
-      navigate("/");
+      // Log the new user straight in instead of sending them to the login page
+      const response = await api.post("/auth/login", {
+        email: data.email,
+        password: data.password,
+      });
+      store.dispatch(setLoginAction(response.data.user, response.data.token));
+      navigate("/home");
     } catch (error) {
       setServerError(errorMessage(error, "Registration failed"));
     }
@@ -91,8 +99,8 @@ const Register = () => {
           {errors.password && <p className="error">{errors.password.message}</p>}
         </div>
         {serverError && <p className="form-error">{serverError}</p>}
-        <button type="submit" className="btn btn-primary">
-          Create account
+        <button type="submit" className="btn btn-primary" disabled={isSubmitting}>
+          {isSubmitting ? "Creating account…" : "Create account"}
         </button>
       </form>
       <p className="auth-switch">

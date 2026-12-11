@@ -6,4 +6,6 @@ export interface Vacation {
     startDate: string;
     endDate: string;
     price: number;
+    followersCount: number; // how many users follow it
+    isFollowing: boolean;   // whether the logged-in user follows it
 }

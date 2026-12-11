@@ -30,9 +30,29 @@ export const updateVacation = async (id: number, vacation: Vacation) => {
   ]);
 };
 
-export const getAllVacations = async () => {
-  const sql = `SELECT * FROM vacations`;
-  return await dal_mysql.execute(sql);
+// All vacations, each with its number of followers and whether this user follows it.
+// One query instead of sending every follow row to the browser.
+export const getAllVacations = async (userId: number) => {
+  const sql = `
+    SELECT v.*,
+      COUNT(f.userId) AS followersCount,
+      COALESCE(MAX(f.userId = ?), 0) AS isFollowing
+    FROM vacations v
+    LEFT JOIN follows f ON f.vacationId = v.id
+    GROUP BY v.id
+    ORDER BY v.startDate`;
+  const rows = await dal_mysql.execute(sql, [userId]);
+  return rows.map((row: any) => ({
+    ...row,
+    followersCount: Number(row.followersCount),
+    isFollowing: Boolean(Number(row.isFollowing)),
+  }));
+};
+
+export const getFollowersCount = async (vacationId: number): Promise<number> => {
+  const sql = `SELECT COUNT(*) AS count FROM follows WHERE vacationId = ?`;
+  const result = await dal_mysql.execute(sql, [vacationId]);
+  return Number(result[0].count);
 };
 
 export const deleteVacation = async (id: number): Promise<boolean> => {

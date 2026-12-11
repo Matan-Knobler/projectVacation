@@ -94,3 +94,16 @@
   background: var(--ink);
   color: #fff;
 }
+
+/* Placeholder cards while vacations load */
+.vacationCard--skeleton {
+  height: 420px;
+  background: linear-gradient(90deg, var(--paper) 30%, var(--sky) 50%, var(--paper) 70%);
+  background-size: 300% 100%;
+  animation: skeleton 1.4s linear infinite;
+}
+
+@keyframes skeleton {
+  from { background-position: 100% 0; }
+  to { background-position: 0 0; }
+}

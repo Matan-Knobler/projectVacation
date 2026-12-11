@@ -16,9 +16,9 @@ To use a different server address, copy `.env.example` to `.env` and change `REA
 
 ```
 src/
-  components/   VacationCard, VacationList, VacationForm, FollowersChart, NavBar
+  components/   VacationCard (+ TicketCard look), VacationList, VacationForm, FollowersChart, NavBar, AuthLayout
   pages/        Login, Register, Home, Page404
-  redux/        Store and reducers (auth, vacations, follows), persisted with redux-persist
+  redux/        Store and reducers (auth, vacations); only the login is persisted
   Hooks/        follow / unfollow API calls
   utils/        Axios instance (adds the login token, logs out on 401)
 ```

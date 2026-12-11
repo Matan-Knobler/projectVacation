@@ -11,6 +11,7 @@ import {
   updateVacation,
 } from "../logic/VacationLogic";
 import { ASSETS_DIR } from "../middlewares/Upload";
+import { AuthRequest } from "../middlewares/Auth";
 
 // Deletes an image from public/assets. A missing file is not an error.
 const removeImage = (image?: string) => {
@@ -82,11 +83,11 @@ export const createVacation = async (req: Request, res: Response) => {
 };
 
 export const getAllVacationsController = async (
-  req: Request,
+  req: AuthRequest,
   res: Response
 ) => {
   try {
-    const vacations = await getAllVacations();
+    const vacations = await getAllVacations(req.user!.id);
     res.status(200).json(vacations);
   } catch (err: any) {
     console.error(err);

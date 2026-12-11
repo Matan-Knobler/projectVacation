@@ -75,7 +75,12 @@ a {
     border-color 160ms ease, color 160ms ease;
 }
 
-.btn:active {
+.btn:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.btn:active:not(:disabled) {
   transform: scale(0.97);
 }
 

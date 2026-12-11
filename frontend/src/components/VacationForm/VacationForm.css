@@ -1,6 +1,14 @@
+.vacation-form-page {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 360px;
+  align-items: start;
+  gap: 40px;
+  max-width: 1040px;
+  margin: 0 auto;
+  padding: 40px 24px 64px;
+}
+
 .vacation-form {
-  width: min(560px, 100%);
-  margin: 40px auto 64px;
   padding: 32px;
   border: 1px solid var(--line);
   border-radius: var(--radius-lg);
@@ -8,15 +16,24 @@
 }
 
 .vacation-form h1 {
-  margin-bottom: 24px;
   font-size: 32px;
   letter-spacing: -0.01em;
+}
+
+.vacation-form-intro {
+  margin: 6px 0 28px;
+  color: var(--ink-soft);
 }
 
 .vacation-form form {
   display: flex;
   flex-direction: column;
-  gap: 18px;
+  gap: 20px;
+}
+
+.field-label {
+  font-size: 14px;
+  font-weight: 600;
 }
 
 .vacation-form textarea {
@@ -34,26 +51,130 @@
   outline: none;
 }
 
-.vacation-form-preview {
-  width: 100%;
-  max-height: 220px;
-  margin-top: 6px;
+.field input::placeholder,
+.vacation-form textarea::placeholder {
+  color: #a3abbd;
+}
+
+/* "$" inside the price field */
+.price-input {
+  position: relative;
+}
+
+.price-input span {
+  position: absolute;
+  left: 14px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--ink-soft);
+  font-weight: 600;
+}
+
+.price-input input {
+  padding-left: 30px;
+}
+
+/* Image drop area */
+.dropzone {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 24px 16px;
+  border: 2px dashed var(--line);
   border-radius: var(--radius-sm);
-  object-fit: cover;
+  background: var(--sky);
+  text-align: center;
+  cursor: pointer;
+  transition: border-color 160ms ease, background-color 160ms ease;
+}
+
+.dropzone svg {
+  fill: none;
+  stroke: var(--ink-soft);
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  margin-bottom: 4px;
+}
+
+.dropzone-title {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.dropzone-hint {
+  color: var(--ink-soft);
+  font-size: 14px;
+}
+
+.dropzone--active,
+.dropzone:focus-within {
+  border-color: var(--sea);
+  background: #eaf0fc;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .dropzone:hover {
+    border-color: var(--ink-soft);
+  }
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
 }
 
 .vacation-form-actions {
   display: flex;
   justify-content: flex-end;
   gap: 8px;
-  margin-top: 6px;
+  margin-top: 4px;
+}
+
+/* Live preview */
+.vacation-form-preview {
+  position: sticky;
+  top: 100px;
+}
+
+.preview-label {
+  margin: 0 0 10px;
+  color: var(--ink-soft);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.vacation-form-preview .vacation_image {
+  display: grid;
+  place-items: center;
+}
+
+@media (max-width: 900px) {
+  .vacation-form-page {
+    grid-template-columns: 1fr;
+  }
+  .vacation-form-preview {
+    position: static;
+    max-width: 380px;
+  }
 }
 
 @media (max-width: 600px) {
+  .vacation-form-page {
+    padding: 0 0 40px;
+    gap: 24px;
+  }
   .vacation-form {
-    margin: 0;
     border: 0;
     border-radius: 0;
     padding: 24px;
+  }
+  .vacation-form-preview {
+    padding: 0 24px;
   }
 }
