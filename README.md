@@ -75,8 +75,9 @@ npm test
    ```
    cd backend
    npm install
-   npm start
+   npm run dev
    ```
+   On an empty database the server creates the tables and loads the sample data by itself, so step 1 is optional.
 4. Start the frontend (runs on port 3000):
    ```
    cd frontend
@@ -84,6 +85,16 @@ npm test
    npm start
    ```
 5. Log in with one of the demo accounts above, or register a new user. To make a user an admin, set its `level` to `1` in the `users` table and log in again.
+
+## Deploying
+
+The repository is ready for [Render](https://render.com) with a MySQL-compatible database such as [TiDB Cloud](https://tidbcloud.com):
+
+1. Create a database and copy its host, port, user and password.
+2. On Render choose **New → Blueprint** and pick this repository. Render reads `render.yaml`.
+3. Fill in `DB_HOST`, `DB_PORT`, `DB_USER`, `DB_PASSWORD` and `DB_DATABASE`. `JWT_SECRET` is generated for you.
+
+In production one Node service runs the API and also serves the built React app, so both share one address. On first start it creates the tables and loads the sample data.
 
 ## Credits
 

@@ -1,5 +1,6 @@
 import dotenv from "dotenv";
 import tableLogic from "./src/logic/MysqlTableLogic";
+import { seedIfEmpty } from "./src/logic/SeedLogic";
 import { createApp } from "./src/app";
 
 dotenv.config();
@@ -15,8 +16,9 @@ const PORT = process.env.PORT || 4000;
 
 tableLogic
   .createTables()
-  .then(() => {
+  .then(async () => {
     console.log("Connected to database");
+    if (await seedIfEmpty()) console.log("Loaded the sample data into the empty database");
     createApp().listen(PORT, () => console.log(`Server running on port ${PORT}`));
   })
   .catch((err) => {
