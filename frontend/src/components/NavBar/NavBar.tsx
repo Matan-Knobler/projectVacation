@@ -1,25 +1,24 @@
 import { useSelector } from "react-redux";
+import { useLocation, useNavigate } from "react-router-dom";
 import { RootState, store } from "../../redux/Store";
 import { setLogoutAction } from "../../redux/AuthReducer";
-import { useNavigate } from "react-router-dom";
-import { useLocation } from "react-router-dom";
-import "./NavBar.css"
+import "./NavBar.css";
 
 const NavBar = () => {
   const user = useSelector((state: RootState) => state.auth.user);
   const navigate = useNavigate();
-  const fullName = `${user?.firstName} ${user?.lastName}`;
   const location = useLocation();
-  const isAdmin = user?.level === 1 ? true : false;
+  const isAdmin = user?.level === 1;
+
   const pages = [
-    { label: "vacations", path: "home" },
+    { name: "Vacations", path: "/home" },
     ...(isAdmin
       ? [
-          { name: "Add Vacation", path: "addVacation" },
-          { name: "Followers Graph", path: "followersChart" },
+          { name: "Add vacation", path: "/addVacation" },
+          { name: "Followers chart", path: "/followersChart" },
         ]
-      : []),
-  ];
+      : []),
+  ];
 
   const handleLogout = () => {
     store.dispatch(setLogoutAction());
@@ -27,42 +26,33 @@ const NavBar = () => {
   };
 
   return (
-    <div
-      className="navbar"
-      style={{
-        display: "flex",
-        justifyContent: "space-between",
-        padding: "20px",
-        backgroundColor: "#282c34",
-        color: "white",
-      }}>
-      <div style={{ display: "flex", gap: "20px", alignItems: "center" }}>
-        <h1
-          style={{ margin: 0, cursor: "pointer" }}
-          onClick={() => navigate("/home")}>
+    <nav className="topbar">
+      <div className="topbar-inner">
+        <button className="brand" onClick={() => navigate("/home")}>
           Vacations
-        </h1>
-        {pages.map((page, index) => (
-          <h4
-            className={location.pathname === page.path ? "active" : ""}
-            style={{ margin: "0", cursor: "pointer" }}
-            onClick={() => navigate(page.path)}
-            key={index}>
-            {page.name}
-          </h4>
-        ))}
+        </button>
+        <div className="nav-links">
+          {pages.length > 1 && pages.map((page) => (
+            <button
+              key={page.path}
+              className={`nav-link ${location.pathname === page.path ? "active" : ""}`}
+              aria-current={location.pathname === page.path ? "page" : undefined}
+              onClick={() => navigate(page.path)}
+            >
+              {page.name}
+            </button>
+          ))}
+        </div>
+        <div className="nav-user">
+          <span>
+            {user?.firstName} {user?.lastName}
+          </span>
+          <button className="btn btn-secondary" onClick={handleLogout}>
+            Log out
+          </button>
+        </div>
       </div>
-      <div style={{ display: "flex", gap: "20px" }}>
-        <h2 style={{ margin: "0", alignSelf: "center" }}>{fullName}</h2>
-        <button  className="logout"
-  
-  onClick={handleLogout}
->
-  Logout
-</button>
-
-      </div>
-    </div>
+    </nav>
   );
 };
 

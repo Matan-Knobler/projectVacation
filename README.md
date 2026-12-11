@@ -1,17 +1,19 @@
 # Vacations Website
 
+[![CI](https://github.com/Matan-Knobler/projectVacation/actions/workflows/ci.yml/badge.svg)](https://github.com/Matan-Knobler/projectVacation/actions/workflows/ci.yml)
+
 A fullstack web app for browsing and following vacation deals, built as the final project of the John Bryce Fullstack Developer course.
 
 ## Features
 
 - User registration and login with JWT authentication and bcrypt password hashing
-- Users can browse vacations, filter them (favorites, in progress, not started) and follow or unfollow the ones they like
-- Admin can add, edit and delete vacations, including image upload
-- Chart of how many followers each vacation has (Chart.js), with CSV export
+- Users can browse vacations, search by destination, sort them, filter them (following, happening now, upcoming), open the full details and follow or unfollow the ones they like
+- Admin can add, edit and delete vacations, with drag-and-drop image upload and a live preview of the card
+- Followers page for the admin: summary, bar chart with an average line and tooltips, table view and CSV export
 
 ## Tech stack
 
-- **Frontend:** React, TypeScript, Redux Toolkit, React Hook Form, Axios, Chart.js
+- **Frontend:** React, TypeScript, Redux Toolkit, React Hook Form, Axios (the chart is plain HTML/CSS, no chart library)
 - **Backend:** Node.js, Express, TypeScript, JWT, bcrypt, Multer
 - **Database:** MySQL
 
@@ -21,6 +23,8 @@ A fullstack web app for browsing and following vacation deals, built as the fina
 - Admin-only routes are checked on the server (`verifyAdmin` middleware), not only hidden in the UI
 - The user id for follow / unfollow comes from the verified token, not from the URL
 - Tokens expire after one day; an expired token logs the user out
+- Login and register are rate limited (20 attempts per 15 minutes)
+- Users only see follower counts, not which user follows which vacation
 - Login gives the same answer for an unknown email and a wrong password
 - Image uploads are limited to JPEG / PNG / WebP up to 5MB
 
@@ -38,13 +42,30 @@ DataBase/   MySQL table definitions and sample vacations
 | --- | --- | --- | --- |
 | POST | `/auth/register` | public | Create a user |
 | POST | `/auth/login` | public | Log in, returns user + JWT |
-| GET | `/vacations` | user | List all vacations |
+| GET | `/vacations` | user | List all vacations, each with `followersCount` and `isFollowing` |
 | POST | `/vacations` | admin | Add a vacation (multipart, with `image`) |
 | PUT | `/vacations/:id` | admin | Edit a vacation (new `image` is optional) |
 | DELETE | `/vacations/:id` | admin | Delete a vacation, its image and its follows |
-| GET | `/follows` | user | List all follows |
-| POST | `/follows/:vacationId` | user | Follow a vacation |
-| DELETE | `/follows/:vacationId` | user | Unfollow a vacation |
+| POST | `/follows/:vacationId` | user | Follow a vacation, returns the new count |
+| DELETE | `/follows/:vacationId` | user | Unfollow a vacation, returns the new count |
+
+## Demo accounts
+
+The sample data in `DataBase/` includes two accounts:
+
+| Role | Email | Password |
+| --- | --- | --- |
+| Traveler | `demo@vacations.dev` | `demo1234` |
+| Admin | `admin@vacations.dev` | `admin1234` |
+
+## Tests
+
+The backend has API tests (Jest + Supertest) that run without a database: authentication, admin-only routes, SQL injection, validation and follows. GitHub Actions runs them, plus the frontend build, on every push.
+
+```
+cd backend
+npm test
+```
 
 ## Running locally
 
@@ -62,4 +83,8 @@ DataBase/   MySQL table definitions and sample vacations
    npm install
    npm start
    ```
-5. Register a user in the app. To make it an admin, set its `level` to `1` in the `users` table and log in again.
+5. Log in with one of the demo accounts above, or register a new user. To make a user an admin, set its `level` to `1` in the `users` table and log in again.
+
+## Credits
+
+Sample vacation photos are from [Unsplash](https://unsplash.com) (Unsplash License) and load directly from Unsplash.

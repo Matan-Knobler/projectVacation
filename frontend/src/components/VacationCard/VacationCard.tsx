@@ -1,147 +1,131 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { useSelector } from 'react-redux';
 import { Vacation } from '../../models/Vacation';
 import { RootState, store } from '../../redux/Store';
 import { deleteVacationAction } from '../../redux/VacationReducer';
-import { removeAllFollowersAction } from '../../redux/FollowReducer';
 import { api, imageUrl } from '../../utils/dbURL_key';
-import { useSelector } from 'react-redux';
-import './VacationCard.css';
+import { destinationName } from '../../utils/format';
+import { toast } from '../../utils/toast';
 import { FollowVacation } from '../../Hooks/followhook';
+import Dialog from '../Dialog/Dialog';
+import TicketCard, { dateFormat, hideBrokenImage, nightsBetween } from './TicketCard';
 
 type VacationCardProps = {
   vacation: Vacation;
 };
 
-const dateFormat = (date: string) => {
-  const [year, month, day] = date.split('T')[0].split('-');
-  return `${day}/${month}/${year}`;
-};
-
-const VacationCard: React.FC<VacationCardProps> = (props) => {
-  const user = useSelector((state: RootState) => state.auth.user);
-  const isAdmin = user?.level === 1;
-
+const VacationCard: React.FC<VacationCardProps> = ({ vacation }) => {
+  const isAdmin = useSelector((state: RootState) => state.auth.user?.level === 1);
   const navigate = useNavigate();
+  const { toggleFollow } = FollowVacation();
 
-  const followers = useSelector((state: RootState) => state.follows.follows);
-  const { addFollow, removeFollow } = FollowVacation();
-  const currentUserId = user?.id || 0;
-
-  // Read straight from the store, so it always matches the latest follows.
-  const isFollowing = followers.some(
-    (follow) =>
-      follow.vacationId === props.vacation.id && follow.userId === currentUserId
-  );
-
-  const [isModalOpen, setIsModalOpen] = useState(false);
-
-  const followCount = followers.filter(
-    (f) => f.vacationId === props.vacation.id
-  ).length;
-
-  const handleDelete = async () => {
-    setIsModalOpen(true);
-  };
+  const [dialog, setDialog] = useState<'none' | 'details' | 'delete'>('none');
+  const [isSaving, setIsSaving] = useState(false);
+  const name = destinationName(vacation.destination);
+  const nights = nightsBetween(vacation.startDate, vacation.endDate);
+  const close = () => setDialog('none');
 
   const handleConfirmDelete = async () => {
+    setIsSaving(true);
     try {
-      // The server also deletes the vacation's follows.
-      const response = await api.delete(`/vacations/${props.vacation.id}`);
-      if (response.status === 200) {
-        store.dispatch(deleteVacationAction(props.vacation.id));
-        store.dispatch(removeAllFollowersAction(props.vacation.id));
-      }
+      // The server also deletes the vacation's follows and image.
+      await api.delete(`/vacations/${vacation.id}`);
+      toast(`${name} deleted`);
+      store.dispatch(deleteVacationAction(vacation.id));
     } catch (error: any) {
-      console.log(error);
-    }
-    setIsModalOpen(false);
-  };
-
-  const handleCancelDelete = () => {
-    setIsModalOpen(false);
-  };
-
-  const handleEdit = () => {
-    navigate(`/editVacation/${props.vacation.id}`);
-  };
-
-  const handleCheckboxChange = async () => {
-    if (isFollowing) {
-      await removeFollow(currentUserId, props.vacation.id);
-    } else {
-      await addFollow(currentUserId, props.vacation.id);
+      toast(`Could not delete ${name}. Try again.`, 'error');
+      setIsSaving(false);
+      close();
     }
   };
+
+  const handleFollow = async () => {
+    setIsSaving(true); // ignore double clicks while the request runs
+    await toggleFollow(vacation.id, !vacation.isFollowing);
+    setIsSaving(false);
+  };
+
+  const followButton = (
+    <button
+      className="follow_button"
+      aria-pressed={vacation.isFollowing}
+      aria-label={`${vacation.isFollowing ? 'Unfollow' : 'Follow'} ${name}, ${vacation.followersCount} followers`}
+      onClick={handleFollow}
+      disabled={isSaving}
+    >
+      <svg className="follow_heart" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M12 20.5s-7.5-4.6-9.3-9.2C1.4 7.9 3.6 4.5 7 4.5c2 0 3.5 1.1 5 3 1.5-1.9 3-3 5-3 3.4 0 5.6 3.4 4.3 6.8-1.8 4.6-9.3 9.2-9.3 9.2z" />
+      </svg>
+      <span>{vacation.followersCount}</span>
+    </button>
+  );
+
+  const adminButtons = (
+    <div className="vacation_admin">
+      <button className="btn btn-secondary" onClick={() => navigate(`/editVacation/${vacation.id}`)}>
+        Edit
+      </button>
+      <button className="btn btn-danger" onClick={() => setDialog('delete')}>
+        Delete
+      </button>
+    </div>
+  );
 
   return (
-    <div className="vacationCard">
-      {!isAdmin ? (
-        <div>
-          <svg
-            onClick={handleCheckboxChange}
-            style={{ cursor: 'pointer' }}
-            width="30"
-            height="30"
-            viewBox="0 0 24 24"
-            fill={isFollowing ? 'red' : 'none'}
-            stroke={isFollowing ? 'red' : 'currentColor'}
-            strokeWidth="2"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          >
-            <path d="M12 21.35l-1.45-1.32C5.4 16.07 2 13.23 2 9.5 2 7.02 3.61 5 6 5c1.57 0 3.09.61 4 1.68A4.99 4.99 0 0 0 12 5c2.39 0 4 2.02 4 4.5 0 3.73-3.4 6.57-8.55 10.54L12 21.35z" />
-          </svg>
-          <div className="btnAction">
-            <label>
-              <h4>Followers: {followCount}</h4>
-            </label>
+    <>
+      <TicketCard
+        destination={vacation.destination}
+        description={vacation.description}
+        startDate={vacation.startDate}
+        endDate={vacation.endDate}
+        price={vacation.price}
+        imageSrc={imageUrl(vacation.image, 800)}
+        actions={isAdmin ? adminButtons : followButton}
+        onOpen={() => setDialog('details')}
+      />
+
+      {dialog === 'details' && (
+        <Dialog labelledBy={`details-${vacation.id}`} onClose={close} className="details">
+          <img className="details-image" src={imageUrl(vacation.image, 1200)} alt={name} onError={hideBrokenImage} />
+          <button className="details-close" onClick={close} aria-label="Close" data-autofocus>
+            <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M6 6l12 12M18 6L6 18" />
+            </svg>
+          </button>
+          <div className="details-body">
+            <h2 id={`details-${vacation.id}`}>{name}</h2>
+            <p className="vacation_date">
+              {dateFormat(vacation.startDate)} – {dateFormat(vacation.endDate)}
+              <span className="vacation_nights">
+                {nights} {nights === 1 ? 'night' : 'nights'}
+              </span>
+            </p>
+            <p className="details-description">{vacation.description}</p>
           </div>
-        </div>
-      ) : (
-        <>
-          <div className="btnAction">
-            <button className="vacation_edit" onClick={handleEdit}>
-              Edit
-            </button>
-            <button className="vacation_delete" onClick={handleDelete}>
-              Delete
-            </button>
+          <div className="vacation_perforation" aria-hidden="true" />
+          <div className="vacation_stub">
+            <div className="vacation_price">${vacation.price.toLocaleString('en-US')}</div>
+            {isAdmin ? adminButtons : followButton}
           </div>
-        </>
+        </Dialog>
       )}
-      <div className="vacation_title">
-        Destination: {props.vacation.destination}
-        <div className="vacation_date">
-          {dateFormat(props.vacation.startDate)} to{' '}
-          {dateFormat(props.vacation.endDate)}
-        </div>
-      </div>
-      <div className="vacation_description">
-        Description: {props.vacation.description}
-      </div>
-      <div className="vacation_image">
-        <img
-          alt="vacation"
-          src={imageUrl(props.vacation.image)}
-          loading="lazy"
-        />
-      </div>
-      <div className="vacation_price">
-        Price: {props.vacation.price} <span>$</span>
-      </div>
-      {isModalOpen && (
-        <div className="modal_overlay">
-          <div className="modal_content">
-            <h2>Are you sure you want to delete this vacation?</h2>
-            <div className="modal_actions">
-              <button onClick={handleCancelDelete}>Cancel</button>
-              <button onClick={handleConfirmDelete}>Delete</button>
-            </div>
+
+      {dialog === 'delete' && (
+        <Dialog labelledBy={`delete-${vacation.id}`} onClose={close}>
+          <h2 id={`delete-${vacation.id}`}>Delete the {name} vacation?</h2>
+          <p>This also removes everyone who follows it. It can't be undone.</p>
+          <div className="dialog-actions">
+            <button className="btn btn-secondary" onClick={close} data-autofocus>
+              Cancel
+            </button>
+            <button className="btn btn-primary btn-delete" onClick={handleConfirmDelete} disabled={isSaving}>
+              {isSaving ? 'Deleting…' : 'Delete vacation'}
+            </button>
           </div>
-        </div>
+        </Dialog>
       )}
-    </div>
+    </>
   );
 };
 

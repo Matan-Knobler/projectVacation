@@ -1,115 +1,321 @@
-/* FollowersChart.css */
-.followers-graph-container {
-  font-family: Arial, sans-serif;
-  margin: 20px;
+.insights {
+  max-width: 1040px;
+  margin: 0 auto;
+  padding: 40px 24px 64px;
 }
 
-/* Styling for the header containing the Download CSV button */
-.download-csv-container {
+.insights-header {
   display: flex;
-  justify-content: flex-end;
-  margin-bottom: 10px;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 24px;
 }
 
-/* Styling for the Download CSV button */
-.download-csv-button {
-  padding: 8px 16px;
-  background-color: #064df4;
-  color: white;
-  border: none;
-  border-radius: 4px;
+.insights-header h1 {
+  font-size: 40px;
+  letter-spacing: -0.01em;
+}
+
+.insights-header p {
+  margin: 4px 0 0;
+  color: var(--ink-soft);
+}
+
+.insights-actions {
+  display: flex;
+  gap: 8px;
+}
+
+/* Chart / Table switch */
+.segmented {
+  display: inline-flex;
+  padding: 3px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--paper);
+}
+
+.segmented button {
+  min-height: 32px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--ink-soft);
+  font: 600 14px var(--font-body);
   cursor: pointer;
+  transition: background-color 160ms ease, color 160ms ease;
 }
 
-.download-csv-button:hover {
-  background-color: #fa0000;
+.segmented button[aria-pressed="true"] {
+  background: var(--ink);
+  color: #fff;
 }
 
-/* Styling for the chart container */
-.chart-container {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  background-color: rgba(255, 255, 255, 0.5);
-  opacity: 0.9;
-  border: 1px solid #ddd;
-  border-radius: 4px;
-  padding: 20px;
-  width: 1000px; /* Set the desired width */
-  height: 600px; /* Set the desired height */
-  margin: auto;
+/* Three numbers in one strip */
+.insights-summary {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  margin: 0 0 20px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: var(--paper);
 }
 
-/* Styling for the chart */
-.chart-wrapper {
-  /* Remove or adjust the max-width and max-height properties */
-  /* max-width: 100%;
-  max-height: 100%; */
-  border-radius: 4px;
+.insights-summary > div {
+  padding: 18px 22px;
 }
 
-/* Styling for the message when no vacations with followers */
-.no-data-message {
-  margin-top: 20px;
+.insights-summary > div + div {
+  border-left: 1px solid var(--line);
+}
+
+.insights-summary dt {
+  color: var(--ink-soft);
+  font-size: 14px;
+}
+
+.insights-summary dd {
+  margin: 4px 0 0;
+  font: 400 32px/1.1 var(--font-display);
+  font-variant-numeric: lining-nums tabular-nums;
+}
+
+.insights-summary dd span {
+  color: var(--ink-soft);
+  font: 500 15px var(--font-body);
+}
+
+.insights-summary .insights-leader {
+  display: block;
+  margin-top: 4px;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-size: 14px;
+}
+
+.insights-panel {
+  padding: 28px 28px 20px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: var(--paper);
+}
+
+.insights-empty {
+  margin: 0;
+  padding: 48px 0;
+  color: var(--ink-soft);
   text-align: center;
-  color: #888;
 }
 
-/* Styling for the X and Y axis labels */
-.chartjs-size-monitor {
+/* Horizontal bars: label column + plot column */
+.bars {
+  --label: 170px;
   position: relative;
-  width: 100%;
-  height: 100%;
-  overflow: hidden;
 }
 
-/* Styling for the X and Y axis labels */
-.chartjs-size-monitor-expand,
-.chartjs-size-monitor-shrink {
+.bars-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.bars-row {
+  display: grid;
+  grid-template-columns: var(--label) 1fr;
+  align-items: center;
+  min-height: 44px;
+  border-radius: 6px;
+  outline-offset: 0;
+}
+
+.bars-row.is-active {
+  background: var(--sky);
+}
+
+.bars-label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  padding-right: 14px;
+  font-weight: 500;
+}
+
+.bars-label img {
+  width: 32px;
+  height: 32px;
+  flex: none;
+  border-radius: 6px;
+  object-fit: cover;
+}
+
+.bars-label span {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.bars-track {
+  position: relative;
+  margin-right: 32px; /* room for the value after the longest bar */
+  height: 44px;
+  display: flex;
+  align-items: center;
+  /* light vertical gridlines at each whole step, drawn by the axis below */
+}
+
+.bars-bar {
+  height: 20px;
+  border-radius: 0 4px 4px 0; /* square at the baseline, rounded at the data end */
+  background: var(--sea);
+  transform-origin: left;
+  animation: bar-grow 600ms var(--ease-out) both;
+}
+
+.bars-row.is-active .bars-bar {
+  background: var(--sea-dark);
+}
+
+@keyframes bar-grow {
+  from { transform: scaleX(0); }
+}
+
+.bars-zero {
+  color: #a3abbd;
+  font-size: 14px;
+}
+
+.bars-value {
   position: absolute;
-  left: 0;
-  top: 0;
-  right: 0;
-  bottom: 0;
-  overflow: hidden;
-  pointer-events: none;
-  visibility: hidden;
+  top: 50%;
+  margin-left: 8px;
+  transform: translateY(-50%);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
 }
 
-/* Styling for the X and Y axis labels */
-.chartjs-size-monitor-expand:before,
-.chartjs-size-monitor-shrink:before {
+/* Average: a dashed line through the plot */
+.bars-avg {
+  position: absolute;
+  top: -18px;
+  bottom: 22px;
+  left: calc(var(--label) + (100% - var(--label) - 32px) * var(--avg-ratio));
+  pointer-events: none;
+  z-index: 1;
+}
+
+.bars-avg::before {
   content: "";
   position: absolute;
-  width: 1000000px;
-  height: 1000000px;
-  left: 0;
+  top: 18px;
+  bottom: 0;
+  border-left: 1.5px dashed var(--ink-soft);
+}
+
+.bars-avg span {
+  position: absolute;
   top: 0;
+  left: 0;
+  transform: translateX(-50%);
+  color: var(--ink-soft);
+  font-size: 13px;
+  white-space: nowrap;
 }
 
-/* Styling for the X and Y axis labels */
-.chartjs-size-monitor-expand,
-.chartjs-size-monitor-expand:before,
-.chartjs-size-monitor-shrink,
-.chartjs-size-monitor-shrink:before {
-  width: 200%;
-  height: 200%;
+.bars-axis {
+  position: relative;
+  height: 22px;
+  margin-left: var(--label);
+  margin-right: 32px;
+  border-top: 1px solid var(--line);
 }
 
-/* Styling for the X and Y axis labels */
-.chartjs-size-monitor-shrink:before {
-  width: 50%;
-  height: 50%;
+.bars-axis span {
+  position: absolute;
+  top: 4px;
+  transform: translateX(-50%);
+  color: var(--ink-soft);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
 }
 
-/* Styling for the X and Y axis labels */
-#chart-0 > div {
+.bars-tooltip {
+  position: absolute;
+  bottom: calc(100% - 4px);
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  background: var(--ink);
+  color: #fff;
   font-size: 14px;
-  color: #333;
+  white-space: nowrap;
+  pointer-events: none;
+  animation: tip-in 140ms var(--ease-out);
 }
 
-/* Styling to make the canvas bigger */
-#chart-0 canvas {
-  width: 100% !important;
-  height: 100% !important;
+.bars-tooltip-dates {
+  color: #c3cbe0;
+  font-size: 13px;
+}
+
+@keyframes tip-in {
+  from { opacity: 0; transform: translateY(4px); }
+}
+
+/* Table view */
+.insights-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+
+.insights-table th,
+.insights-table td {
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+}
+
+.insights-table th {
+  color: var(--ink-soft);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.insights-table .num {
+  text-align: right;
+}
+
+.insights-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+@media (max-width: 720px) {
+  .insights-summary {
+    grid-template-columns: 1fr;
+  }
+  .insights-summary > div + div {
+    border-left: 0;
+    border-top: 1px solid var(--line);
+  }
+  .insights-panel {
+    padding: 20px 16px 16px;
+  }
+  .bars {
+    --label: 110px;
+  }
+  .bars-label img {
+    display: none;
+  }
+  .insights-table td:nth-child(2),
+  .insights-table th:nth-child(2) {
+    display: none;
+  }
 }

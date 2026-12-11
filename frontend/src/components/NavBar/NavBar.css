@@ -1,56 +1,79 @@
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  background: var(--paper);
+  border-top: 4px solid var(--sun);
+  border-bottom: 1px solid var(--line);
+}
 
-.navbar h4 {
-  font-size: 20px;
-  font-weight: bold;
-  color: #0088ff; 
-  padding-bottom: 8px;
-  border-bottom: 2px solid transparent;
-  transition: color 0.3s, border-bottom-color 0.3s, text-shadow 0.3s;
+.topbar-inner {
+  display: flex;
+  align-items: center;
+  gap: 32px;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 14px 24px;
+}
+
+.brand {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  font: 400 24px var(--font-display);
+  letter-spacing: -0.01em;
   cursor: pointer;
-  margin: 0; 
-  display: inline-block;
-  text-transform: uppercase; 
-  letter-spacing: 1px;}
-
-.navbar h4:hover {
-  color: #1abc9c; 
-  text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3); 
-  border-bottom-color: #1abc9c; 
-  transform: translateY(-2px); 
 }
 
-
-
-.navbar {
-  background: linear-gradient(to right, #f9dcc4, #f7dc6f); 
+.nav-links {
+  display: flex;
+  gap: 24px;
+  flex: 1;
 }
 
-.navbar {
-  text-align: center;
-}
-
-.logout {
-  padding: 10px 20px;
-  font-size: 18px; 
-  font-weight: bold; 
-  background-color: #f7dc6f;
-  border: none;
-  border-radius: 2px;
+.nav-link {
+  padding: 6px 0;
+  border: 0;
+  border-bottom: 3px solid transparent;
+  background: none;
+  color: var(--ink-soft);
+  font: 500 15px var(--font-body);
   cursor: pointer;
-  color: #fff; 
-  padding-bottom: 8px;
-  border-bottom: 2px solid transparent;
-  transition: color 0.3s, border-bottom-color 0.3s, text-shadow 0.3s;
-  cursor: pointer;
-  margin: 0; 
-  display: inline-block; 
-  text-transform: uppercase; 
-  letter-spacing: 1px; 
-
+  transition: color 160ms ease, border-color 160ms ease;
 }
 
-.logout:hover{
-  color: #1abc9c; 
-  text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3); 
-  border-bottom-color: #1abc9c; 
-  transform: translateY(-2px); }
+.nav-link.active {
+  color: var(--ink);
+  border-bottom-color: var(--sun);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .nav-link:hover {
+    color: var(--ink);
+  }
+}
+
+.nav-user {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  font-weight: 500;
+}
+
+@media (max-width: 720px) {
+  .topbar-inner {
+    flex-wrap: wrap;
+    gap: 12px 20px;
+  }
+  .nav-links {
+    order: 3;
+    flex-basis: 100%;
+  }
+  .nav-user {
+    margin-left: auto;
+  }
+  .nav-user span {
+    display: none;
+  }
+}

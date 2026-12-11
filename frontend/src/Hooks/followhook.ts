@@ -1,53 +1,21 @@
-import {
-  allFollowersAction,
-  removeFollowAction,
-  setFollowAction,
-} from "../redux/FollowReducer";
+import { setFollowAction } from "../redux/VacationReducer";
 import { store } from "../redux/Store";
 import { api } from "../utils/dbURL_key";
 
-// The server takes the user id from the login token,
-// so only the vacation id is sent in the URL.
+// Follow / unfollow a vacation. The server takes the user from the login token
+// and answers with the new follow state, which goes straight into the store.
 export const FollowVacation = () => {
-  const addFollow = async (userId: number, vacationId: number) => {
+  const toggleFollow = async (vacationId: number, follow: boolean) => {
     try {
-      if (!vacationId || !userId) return;
-      const response = await api.post(`/follows/${vacationId}`);
-      if (response.status === 200) {
-        store.dispatch(setFollowAction({ userId, vacationId }));
-      }
+      const response = follow
+        ? await api.post(`/follows/${vacationId}`)
+        : await api.delete(`/follows/${vacationId}`);
+      const { isFollowing, followersCount } = response.data;
+      store.dispatch(setFollowAction(vacationId, isFollowing, followersCount));
     } catch (err) {
       console.log(err);
     }
   };
 
-  const removeFollow = async (userId: number, vacationId: number) => {
-    try {
-      if (!vacationId || !userId) return;
-      const response = await api.delete(`/follows/${vacationId}`);
-      if (response.status === 200) {
-        store.dispatch(removeFollowAction({ userId, vacationId }));
-      }
-    } catch (err) {
-      console.log(err);
-    }
-  };
-
-  const getAllFollowers = async () => {
-    try {
-      const res = await api.get("/follows/");
-      if (res.status === 200) {
-        store.dispatch(allFollowersAction(res.data));
-        return res.data;
-      }
-    } catch (err) {
-      console.log(err);
-    }
-  };
-
-  return {
-    addFollow,
-    removeFollow,
-    getAllFollowers,
-  };
+  return { toggleFollow };
 };

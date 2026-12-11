@@ -1,129 +1,271 @@
 .vacationCard {
   position: relative;
-  border: 1px solid #ccc;
-  border-radius: 20px;
-  padding: 20px;
-  margin: 20px;
-  width: 400px; 
-  height: 500px; 
-  background-color: #fff;
-  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
-  transition: transform 0.3s, box-shadow 0.3s;
-}
-
-.vacationCard:hover {
-  transform: translateY(-5px);
-  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
-}
-
-.vacation_title {
-  font-weight: bold;
-  font-size: 22px;
-  color: #333;
-  margin-bottom: 10px;
-}
-
-.vacation_date {
-  font-size: 16px;
-  color: #777;
-}
-
-.vacation_description {
-  margin-top: 12px;
-  font-size: 18px;
-  color: #555;
-  min-height: 60px;
-  max-height: 60px; 
-  overflow-y: auto; 
-  
-  
-}
-
-.vacation_description::-webkit-scrollbar {
-  width: 12px;
-}
-
-.vacation_description::-webkit-scrollbar-thumb {
-  background-color: #109be1;
-  border-radius: 10px;
-}
-
-.vacation_description {
-  scrollbar-width: thin;
-  scrollbar-color: #109be1 transparent;
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: var(--paper);
 }
 
 .vacation_image {
-  width: 100%;
-  height: 250px; 
-  margin-top: 15px;
-  border-radius: 12px;
+  height: 170px;
+  border-radius: var(--radius-lg) var(--radius-lg) 0 0;
   overflow: hidden;
+  background: var(--line);
 }
 
 .vacation_image img {
+  display: block;
   width: 100%;
   height: 100%;
   object-fit: cover;
-  transition: transform 0.3s ease-in-out;
 }
 
-.vacation_image img:hover {
-  transform: scale(1.1);
-}
-.vacation_price {
-  margin-top: 10px;
-  font-weight: bold;
-  color: #1a8cff; 
-  font-size: 18px; 
-  text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3); 
-  padding: 7px; 
-  border-radius: 10px; 
-  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1); 
-  transition: all 0.3s ease; 
+.vacation_body {
+  flex: 1;
+  padding: 18px 20px 20px;
 }
 
-.vacation_price:hover {
-  background-color: #1a8cff; 
-  color: #fff; 
-  transform: scale(1.05); 
+.vacation_title {
+  font-size: 26px;
+  letter-spacing: -0.01em;
+  text-transform: capitalize;
 }
 
-
-.vacation_actions {
-  position: absolute;
-  right: 20px;
-  top: 20px;
+.vacation_date {
   display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 10px;
+  margin: 6px 0 0;
+  color: var(--ink-soft);
+  font-size: 15px;
+  font-variant-numeric: tabular-nums;
 }
 
-.vacation_actions button {
-  padding: 6px 12px;
-  border: none;
-  border-radius: 8px;
-  color: #fff;
+.vacation_nights {
+  padding: 1px 8px;
+  border-radius: var(--radius-sm);
+  background: var(--sun-soft);
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.vacation_description {
+  display: -webkit-box;
+  margin: 12px 0 0;
+  overflow: hidden;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  color: var(--ink-soft);
+  font-size: 15px;
+}
+
+/* The ticket tear line: a dashed rule with a notch cut into each side */
+.vacation_perforation {
+  position: relative;
+  height: 0;
+  margin: 0 18px;
+  border-top: 2px dashed var(--line);
+}
+
+.vacation_perforation::before,
+.vacation_perforation::after {
+  content: "";
+  position: absolute;
+  top: -12px;
+  width: 22px;
+  height: 22px;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  background: var(--sky);
+}
+
+.vacation_perforation::before {
+  left: -30px;
+  clip-path: inset(0 0 0 50%);
+}
+
+.vacation_perforation::after {
+  right: -30px;
+  clip-path: inset(0 50% 0 0);
+}
+
+.vacation_stub {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 16px 20px 18px;
+}
+
+.vacation_price {
+  font: 400 28px var(--font-display);
+  letter-spacing: -0.01em;
+  font-variant-numeric: tabular-nums;
+}
+
+.vacation_admin {
+  display: flex;
+  gap: 8px;
+}
+
+.follow_button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 40px;
+  padding: 0 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--paper);
+  color: var(--ink);
+  font: 600 15px var(--font-body);
+  font-variant-numeric: tabular-nums;
   cursor: pointer;
-  transition: background-color 0.3s ease-in-out;
+  transition: transform 160ms var(--ease-out), border-color 160ms ease,
+    background-color 160ms ease;
 }
 
-.vacation_edit {
-  background-color: #1206f0;
-  padding: 6px 12px;
-  border: none;
-  border-radius: 8px;
-  color: #fff;
+.follow_button:disabled {
+  cursor: progress;
+}
+
+.follow_button:active {
+  transform: scale(0.96);
+}
+
+.follow_heart {
+  fill: transparent;
+  stroke: var(--ink);
+  stroke-width: 2;
+  transition: fill 160ms ease, stroke 160ms ease;
+}
+
+.follow_button[aria-pressed="true"] {
+  border-color: #f2c4cb;
+  background: #fdf0f2;
+}
+
+.follow_button[aria-pressed="true"] .follow_heart {
+  fill: var(--heart);
+  stroke: var(--heart);
+  animation: heart-pop 320ms var(--ease-out);
+}
+
+@keyframes heart-pop {
+  0% { transform: scale(0.8); }
+  50% { transform: scale(1.2); }
+  100% { transform: scale(1); }
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .follow_button:hover {
+    border-color: var(--heart);
+  }
+}
+
+.btn-delete {
+  background: var(--heart);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .btn-delete:hover {
+    background: #c73a4d;
+  }
+}
+
+
+
+/* Clickable title, photo and "Read more" open the details */
+.vacation_image {
   cursor: pointer;
 }
 
-.vacation_delete {
-  padding: 6px 12px;
-  border: none;
-  border-radius: 8px;
-  color: #fff;
+.vacation_open {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+  text-align: left;
   cursor: pointer;
-  background-color: #ff0000;
 }
 
-.feather-feather-heart {
-  background-color: #ff0000;
+.vacation_more {
+  margin-top: 6px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--sea);
+  font: 600 14px var(--font-body);
+  cursor: pointer;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .vacation_open:hover,
+  .vacation_more:hover {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+}
+
+/* Details window */
+.dialog-panel.details {
+  position: relative;
+  width: min(560px, 100%);
+  padding: 0;
+}
+
+.details-image {
+  display: block;
+  width: 100%;
+  height: 260px;
+  object-fit: cover;
+  background: var(--line);
+}
+
+.details-close {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.92);
+  cursor: pointer;
+}
+
+.details-close svg {
+  stroke: var(--ink);
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+
+.details-body {
+  padding: 22px 24px 20px;
+}
+
+.details-body h2 {
+  font-size: 30px;
+}
+
+.details-description {
+  margin: 14px 0 0;
+  color: var(--ink-soft);
+  line-height: 1.6;
+}
+
+.details .vacation_stub {
+  padding: 16px 24px 22px;
+}
+
+.details .vacation_perforation::before,
+.details .vacation_perforation::after {
+  display: none;
 }

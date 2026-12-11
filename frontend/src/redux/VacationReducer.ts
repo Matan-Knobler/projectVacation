@@ -1,4 +1,5 @@
 import { Vacation } from "../models/Vacation";
+import { AuthActionType } from "./AuthReducer";
 
 export interface vacationState {
   vacations: Vacation[];
@@ -6,67 +7,75 @@ export interface vacationState {
 
 export enum VacationActionType {
   getVacations = "getVacations",
-  addVacation = "addVacation",
   deleteVacation = "deleteVacation",
   updateVacation = "updateVacation",
+  setFollow = "setFollow",
 }
 
 export interface VacationAction {
-  type: VacationActionType;
+  type: VacationActionType | AuthActionType;
   payload?: any;
 }
 
-export const getVacationsAction = (vacations: Vacation[]): VacationAction => {
-  return {
-    type: VacationActionType.getVacations,
-    payload: vacations,
-  };
-};
+export const getVacationsAction = (vacations: Vacation[]): VacationAction => ({
+  type: VacationActionType.getVacations,
+  payload: vacations,
+});
 
-export const addVacationAction = (vacation: Vacation): VacationAction => {
-  return {
-    type: VacationActionType.addVacation,
-    payload: vacation,
-  };
-};
+export const deleteVacationAction = (id: number): VacationAction => ({
+  type: VacationActionType.deleteVacation,
+  payload: id,
+});
 
-export const deleteVacationAction = (id: number): VacationAction => {
-  return {
-    type: VacationActionType.deleteVacation,
-    payload: id,
-  };
-};
+export const updateVacationAction = (vacation: Partial<Vacation> & { id: number }): VacationAction => ({
+  type: VacationActionType.updateVacation,
+  payload: vacation,
+});
 
-export const updateVacationAction = (vacation: Vacation): VacationAction => {
-  return {
-    type: VacationActionType.updateVacation,
-    payload: vacation,
-  };
-};
+export const setFollowAction = (
+  vacationId: number,
+  isFollowing: boolean,
+  followersCount: number
+): VacationAction => ({
+  type: VacationActionType.setFollow,
+  payload: { vacationId, isFollowing, followersCount },
+});
 
 export const vacationReducer = (
   currentState: vacationState = { vacations: [] },
   action: VacationAction
 ): vacationState => {
-  const newState = { ...currentState };
   switch (action.type) {
     case VacationActionType.getVacations:
-      newState.vacations = action.payload;
-      break;
-    case VacationActionType.addVacation:
-      newState.vacations = [...newState.vacations, action.payload];
-      break;
-    case VacationActionType.deleteVacation:
-      newState.vacations = newState.vacations.filter(
-        (v) => v.id !== action.payload
-      );
-      break;
-    case VacationActionType.updateVacation:
-      newState.vacations = newState.vacations.map((v) =>
-        v.id === action.payload.id ? action.payload : v
-      );
+      return { vacations: action.payload };
 
-      break;
+    case VacationActionType.deleteVacation:
+      return {
+        vacations: currentState.vacations.filter((v) => v.id !== action.payload),
+      };
+
+    case VacationActionType.updateVacation:
+      // Merge, so fields the server didn't send (like followersCount) are kept
+      return {
+        vacations: currentState.vacations.map((v) =>
+          v.id === action.payload.id ? { ...v, ...action.payload } : v
+        ),
+      };
+
+    case VacationActionType.setFollow: {
+      const { vacationId, isFollowing, followersCount } = action.payload;
+      return {
+        vacations: currentState.vacations.map((v) =>
+          v.id === vacationId ? { ...v, isFollowing, followersCount } : v
+        ),
+      };
+    }
+
+    // Don't show the previous user's vacations after logout
+    case AuthActionType.setLogout:
+      return { vacations: [] };
+
+    default:
+      return currentState;
   }
-  return newState;
 };

@@ -1,5 +1,4 @@
 import VacationList from "../../components/VacationList/VacationList"
-import "./Home.css"
 
 const Home = () => {
     return(
