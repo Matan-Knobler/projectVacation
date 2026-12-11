@@ -2,7 +2,8 @@ import fs from "fs";
 import multer from "multer";
 import path from "path";
 
-export const ASSETS_DIR = path.join(__dirname, "../../public/assets");
+// The server always runs from the backend folder (npm start / npm run dev)
+export const ASSETS_DIR = path.resolve(process.cwd(), "public/assets");
 fs.mkdirSync(ASSETS_DIR, { recursive: true });
 
 const ALLOWED_TYPES = ["image/jpeg", "image/png", "image/webp"];

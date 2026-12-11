@@ -2,7 +2,7 @@ import mysql from "mysql2";
 import { config as dotenvConfig } from "dotenv";
 import { resolve } from "path";
 
-dotenvConfig({ path: resolve(__dirname, "../../", ".env") });
+dotenvConfig({ path: resolve(process.cwd(), ".env") });
 
 const pool = mysql.createPool({
   host: process.env.DB_HOST,
@@ -12,6 +12,9 @@ const pool = mysql.createPool({
   port: Number(process.env.DB_PORT),
   // Return DATE columns as "YYYY-MM-DD" strings, so timezones can't shift them by a day.
   dateStrings: true,
+  // Cloud databases (like TiDB Cloud) only accept encrypted connections
+  ssl: process.env.DB_SSL === "true" ? { minVersion: "TLSv1.2", rejectUnauthorized: true } : undefined,
+  multipleStatements: false,
 });
 
 // Runs a parameterized query. Values are passed separately from the SQL

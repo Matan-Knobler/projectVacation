@@ -2,8 +2,12 @@ import axios from "axios";
 import { setLogoutAction } from "../redux/AuthReducer";
 import { store } from "../redux/Store";
 
-// Set REACT_APP_API_URL in frontend/.env to point at another server.
-export const API_URL = process.env.REACT_APP_API_URL || "http://localhost:4000";
+// In production the backend serves this site, so the API is on the same address ("").
+// In development the API runs separately on port 4000.
+// Set REACT_APP_API_URL in frontend/.env to point somewhere else.
+export const API_URL =
+  process.env.REACT_APP_API_URL ??
+  (process.env.NODE_ENV === "production" ? "" : "http://localhost:4000");
 
 // Sample vacations use Unsplash photo links; uploaded ones are files on our server.
 // For Unsplash, ask for an image just wide enough for where it's shown.

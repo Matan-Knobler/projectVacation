@@ -4,9 +4,11 @@
   "description": "REST API for the Vacations website",
   "main": "App.ts",
   "scripts": {
-    "start": "nodemon --exec ts-node ./App.ts",
-    "typecheck": "tsc --noEmit",
-    "test": "jest"
+    "dev": "nodemon --exec ts-node ./App.ts",
+    "build": "tsc -p tsconfig.build.json",
+    "start": "node dist/App.js",
+    "test": "jest",
+    "typecheck": "tsc --noEmit"
   },
   "keywords": [],
   "author": "",
