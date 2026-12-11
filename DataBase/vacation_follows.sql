@@ -25,10 +25,10 @@ DROP TABLE IF EXISTS `follows`;
 CREATE TABLE `follows` (
   `userId` int NOT NULL,
   `vacationId` int NOT NULL,
-  KEY `userId` (`userId`),
+  PRIMARY KEY (`userId`,`vacationId`),
   KEY `vacationId` (`vacationId`),
-  CONSTRAINT `follows_ibfk_1` FOREIGN KEY (`userId`) REFERENCES `users` (`id`),
-  CONSTRAINT `follows_ibfk_2` FOREIGN KEY (`vacationId`) REFERENCES `vacations` (`id`)
+  CONSTRAINT `follows_ibfk_1` FOREIGN KEY (`userId`) REFERENCES `users` (`id`) ON DELETE CASCADE,
+  CONSTRAINT `follows_ibfk_2` FOREIGN KEY (`vacationId`) REFERENCES `vacations` (`id`) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 

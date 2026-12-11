@@ -17,12 +17,13 @@ export interface FollowAction {
   payload?: any;
 }
 
-export const allFollowersAction = (followers: Follow): FollowAction => {
+export const allFollowersAction = (followers: Follow[]): FollowAction => {
   return { type: FollowActionType.allFollowers, payload: followers };
 };
 
-export const removeAllFollowersAction = (followers: Follow): FollowAction => {
-  return { type: FollowActionType.removeAllFollowers, payload: followers };
+// Removes the follows of a deleted vacation from the state
+export const removeAllFollowersAction = (vacationId: number): FollowAction => {
+  return { type: FollowActionType.removeAllFollowers, payload: vacationId };
 };
 
 export const setFollowAction = (follow: Follow): FollowAction => {

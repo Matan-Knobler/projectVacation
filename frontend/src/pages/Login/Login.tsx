@@ -2,7 +2,8 @@ import { useForm, SubmitHandler } from "react-hook-form";
 import { NavLink, useNavigate } from "react-router-dom";
 import { store } from "../../redux/Store";
 import { setLoginAction } from "../../redux/AuthReducer";
-import axios from "axios";
+import { useState } from "react";
+import { api, errorMessage } from "../../utils/dbURL_key";
 import "./Login.css";
 
 type FormData = {
@@ -18,18 +19,18 @@ const Login: React.FC = () => {
   } = useForm<FormData>();
 
   const navigate = useNavigate();
+  const [serverError, setServerError] = useState("");
 
   const login: SubmitHandler<FormData> = async (data) => {
+    setServerError("");
     try {
-      const response = await axios.post("http://localhost:4000/auth/login", {
-        ...data,
-      });
+      const response = await api.post("/auth/login", data);
       if (response.status === 200) {
         store.dispatch(setLoginAction(response.data.user, response.data.token));
         navigate("/home");
       }
     } catch (error) {
-      console.log(error);
+      setServerError(errorMessage(error, "Login failed"));
     }
   };
 
@@ -63,6 +64,7 @@ const Login: React.FC = () => {
           />
           {errors.password && <p>{errors.password.message}</p>}
           <button type="submit" className="button_Login">Login</button>
+          {serverError && <p>{serverError}</p>}
         </form>
         <p>
           Don't have an account? <NavLink to="/register">Register</NavLink>
