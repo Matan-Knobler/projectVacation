@@ -2,7 +2,7 @@ import { useSelector } from 'react-redux';
 import { RootState, store } from '../../redux/Store';
 import { getVacationsAction } from '../../redux/VacationReducer';
 import { api } from '../../utils/dbURL_key';
-import { ChangeEvent, useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import VacationCard from '../VacationCard/VacationCard';
 import { FollowVacation } from '../../Hooks/followhook';
 import './VacationList.css';
@@ -41,10 +41,6 @@ const VacationList = () => {
     indexOfFirstItem,
     indexOfLastItem
   );
-
-  const handleChange = (event: ChangeEvent<HTMLInputElement>) => {
-    setChecked({ ...checked, [event.target.name]: event.target.checked });
-  };
 
   const currentDate = new Date().toISOString();
 
@@ -125,73 +121,83 @@ const VacationList = () => {
     setCurrentPage(1);
   }, [checked]);
 
+  const filters: { key: keyof CheckState; label: string }[] = [
+    { key: 'favorites', label: 'Following' },
+    { key: 'inProgress', label: 'Happening now' },
+    { key: 'notStarted', label: 'Upcoming' },
+  ];
+
+  const toggleFilter = (key: keyof CheckState) => {
+    setChecked({ ...checked, [key]: !checked[key] });
+  };
+
   return (
-    <>
-      {!isAdmin ? (
+    <section className="vacations">
+      <header className="vacations-header">
         <div>
-          <label>FAVORITES</label>
-          <label className="toggler-wrapper style-6">
-            <input
-              type="checkbox"
-              checked={checked.favorites}
-              onChange={handleChange}
-              name="favorites"
-            />
-            <div className="toggler-slider">
-              <div className="toggler-knob"></div>
-            </div>
-          </label>
-          <label>IN PROGRESS</label>
-          <label className="toggler-wrapper style-6">
-          <input
-              type="checkbox"
-              checked={checked.inProgress}
-              onChange={handleChange}
-              name="inProgress"
-            />
-            <div className="toggler-slider">
-              <div className="toggler-knob"></div>
-            </div>
-          </label>
-          <label>NOT STARTED</label>
-          <label className="toggler-wrapper style-6">
-          <input
-              type="checkbox"
-              checked={checked.notStarted}
-              onChange={handleChange}
-              name="notStarted"
-            />
-            <div className="toggler-slider">
-              <div className="toggler-knob"></div>
-            </div>
-          </label>
+          <h1>All vacations</h1>
+          <p className="vacations-count">
+            {filteredVacations.length}{' '}
+            {filteredVacations.length === 1 ? 'vacation' : 'vacations'}
+          </p>
+        </div>
+        {!isAdmin && (
+          <div className="filters" role="group" aria-label="Filter vacations">
+            {filters.map((filter) => (
+              <button
+                key={filter.key}
+                className="filter-chip"
+                aria-pressed={checked[filter.key]}
+                onClick={() => toggleFilter(filter.key)}
+              >
+                {filter.label}
+              </button>
+            ))}
+          </div>
+        )}
+      </header>
+
+      {currentItems.length > 0 ? (
+        <div className="vacationList">
+          {currentItems.map((vacation) => (
+            <VacationCard key={vacation.id} vacation={vacation} />
+          ))}
         </div>
       ) : (
-        <></>
+        <p className="vacations-empty">
+          No vacations match these filters. Turn a filter off to see more.
+        </p>
       )}
-      <div className="vacationList">
-        {currentItems.map(vacation => (
-          <VacationCard key={vacation.id} vacation={vacation} />
-        ))}
-      </div>
-      <div className="pagination">
-        <button onClick={handlePrevPage} disabled={currentPage === 1}>
-          Previous
-        </button>
-        {Array.from({ length: totalPages }, (_, index) => (
+
+      {totalPages > 1 && (
+        <nav className="pagination" aria-label="Pages">
           <button
-            key={index + 1}
-            onClick={() => handlePageChange(index + 1)}
-            disabled={currentPage === index + 1}
+            className="btn btn-secondary"
+            onClick={handlePrevPage}
+            disabled={currentPage === 1}
           >
-            {index + 1}
+            Previous
           </button>
-        ))}
-        <button onClick={handleNextPage} disabled={currentPage === totalPages}>
-          Next
-        </button>
-      </div>
-    </>
+          {Array.from({ length: totalPages }, (_, index) => (
+            <button
+              key={index + 1}
+              className="page-number"
+              onClick={() => handlePageChange(index + 1)}
+              aria-current={currentPage === index + 1 ? 'page' : undefined}
+            >
+              {index + 1}
+            </button>
+          ))}
+          <button
+            className="btn btn-secondary"
+            onClick={handleNextPage}
+            disabled={currentPage === totalPages}
+          >
+            Next
+          </button>
+        </nav>
+      )}
+    </section>
   );
 };
 

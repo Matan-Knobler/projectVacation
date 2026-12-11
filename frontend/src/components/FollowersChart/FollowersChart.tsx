@@ -3,6 +3,7 @@ import { Bar } from "react-chartjs-2";
 import { Chart, CategoryScale, LinearScale, BarElement } from "chart.js";
 import { saveAs } from "file-saver";
 import { RootState } from "../../redux/Store";
+import { destinationName } from "../../utils/format";
 import "./FollowersChart.css";
 
 Chart.register(CategoryScale, LinearScale, BarElement);
@@ -20,40 +21,43 @@ export default function FollowersGraph() {
     return { ...vacation, followersCount };
   });
 
-  const filteredVacations = vacationsWithFollowersCount.filter(
-    (vacation) => vacation.followersCount > 0
-  );
+  // Most-followed first
+  const filteredVacations = vacationsWithFollowersCount
+    .filter((vacation) => vacation.followersCount > 0)
+    .sort((a, b) => b.followersCount - a.followersCount);
 
   const data = {
-    labels: filteredVacations.map((vacation) => vacation.destination),
+    labels: filteredVacations.map((vacation) => destinationName(vacation.destination)),
     datasets: [
       {
-        label: "# of Followers",
+        label: "Followers",
         data: filteredVacations.map((vacation) => vacation.followersCount),
-        backgroundColor: "rgba(75,192,192,0.4)",
-        borderColor: "rgba(75,192,192,1)",
-        borderWidth: 1,
+        backgroundColor: "#1f5fd6",
+        borderRadius: 6,
+        maxBarThickness: 48,
       },
     ],
   };
+
+  const font = { family: "Figtree, system-ui, sans-serif", size: 14 };
 
   const options: any = {
     scales: {
       x: {
         type: "category",
-        labels: filteredVacations.map((vacation) => vacation.destination),
-        color: "#333", // color of the labels
+        grid: { display: false },
+        ticks: { color: "#1d2b53", font },
       },
       y: {
         type: "linear",
         beginAtZero: true,
-        color: "#333", // color of the labels
+        ticks: { color: "#5a6585", font, precision: 0 },
+        grid: { color: "#e6ecf0" },
+        border: { display: false },
       },
     },
     plugins: {
-      legend: {
-        display: false, // Hide the legend on small screens
-      },
+      legend: { display: false },
     },
     responsive: true,
     maintainAspectRatio: false,
@@ -75,21 +79,27 @@ export default function FollowersGraph() {
   };
 
   return (
-    <div className="followers-graph-container">
-      <div className="download-csv-container">
-        <button className="download-csv-button" onClick={handleDownloadCSV}>
+    <section className="followers-graph-container">
+      <header className="followers-header">
+        <div>
+          <h1>Followers per vacation</h1>
+          <p>Only vacations with at least one follower are shown.</p>
+        </div>
+        <button className="btn btn-secondary" onClick={handleDownloadCSV}>
           Download CSV
         </button>
-      </div>
+      </header>
       <div className="chart-container">
         {filteredVacations.length > 0 ? (
           <div className="chart-wrapper">
             <Bar data={data} options={options} />
           </div>
         ) : (
-          <h5 className="no-data-message">No vacations with followers to display.</h5>
+          <p className="no-data-message">
+            No one follows a vacation yet. Followers will show up here.
+          </p>
         )}
       </div>
-    </div>
+    </section>
   );
 }

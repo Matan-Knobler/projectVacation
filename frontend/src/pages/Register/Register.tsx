@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useForm, SubmitHandler } from "react-hook-form";
 import { NavLink, useNavigate } from "react-router-dom";
 import { api, errorMessage } from "../../utils/dbURL_key";
+import AuthLayout from "../../components/AuthLayout/AuthLayout";
 
 type FormData = {
   firstName: string;
@@ -30,70 +31,74 @@ const Register = () => {
   };
 
   return (
-    <div className="login-page">
-      <h1>Register</h1>
-      <div className="form">
-        <form onSubmit={handleSubmit(submit)}>
+    <AuthLayout title="Create an account" subtitle="Sign up to follow the vacations you like.">
+      <form onSubmit={handleSubmit(submit)} noValidate>
+        <div className="field-row">
+          <div className="field">
+            <label htmlFor="reg-first">First name</label>
+            <input
+              id="reg-first"
+              {...register("firstName", {
+                required: "Enter your first name",
+                minLength: { value: 2, message: "At least 2 characters" },
+              })}
+              type="text"
+              autoComplete="given-name"
+            />
+            {errors.firstName && <p className="error">{errors.firstName.message}</p>}
+          </div>
+          <div className="field">
+            <label htmlFor="reg-last">Last name</label>
+            <input
+              id="reg-last"
+              {...register("lastName", {
+                required: "Enter your last name",
+                minLength: { value: 2, message: "At least 2 characters" },
+              })}
+              type="text"
+              autoComplete="family-name"
+            />
+            {errors.lastName && <p className="error">{errors.lastName.message}</p>}
+          </div>
+        </div>
+        <div className="field">
+          <label htmlFor="reg-email">Email</label>
           <input
-            {...register("firstName", {
-              required: "First name is required",
-              minLength: {
-                value: 2,
-                message: "First name should have at least 2 characters",
-              },
-            })}
-            type="text"
-            placeholder="First Name"
-          />
-          {errors.firstName && <p className="error">{errors.firstName.message}</p>}
-
-          <input
-            {...register("lastName", {
-              required: "Last name is required",
-              minLength: {
-                value: 2,
-                message: "Last name should have at least 2 characters",
-              },
-            })}
-            type="text"
-            placeholder="Last Name"
-          />
-          {errors.lastName && <p className="error">{errors.lastName.message}</p>}
-
-          <input
+            id="reg-email"
             {...register("email", {
-              required: "Email is required",
+              required: "Enter your email",
               pattern: {
                 value: /^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$/,
-                message: "Invalid email address",
+                message: "Enter a valid email, like name@example.com",
               },
             })}
-            type="text"
-            placeholder="Email"
+            type="email"
+            autoComplete="email"
           />
           {errors.email && <p className="error">{errors.email.message}</p>}
-
+        </div>
+        <div className="field">
+          <label htmlFor="reg-password">Password</label>
           <input
+            id="reg-password"
             {...register("password", {
-              required: "Password is required",
-              minLength: {
-                value: 4,
-                message: "Password should have at least 4 characters",
-              },
+              required: "Choose a password",
+              minLength: { value: 4, message: "At least 4 characters" },
             })}
             type="password"
-            placeholder="Password"
+            autoComplete="new-password"
           />
           {errors.password && <p className="error">{errors.password.message}</p>}
-
-          <button type="submit">Register</button>
-          {serverError && <p>{serverError}</p>}
-        </form>
-        <p>
-          Already have an account? <NavLink to="/">Login</NavLink>
-        </p>
-      </div>
-    </div>
+        </div>
+        {serverError && <p className="form-error">{serverError}</p>}
+        <button type="submit" className="btn btn-primary">
+          Create account
+        </button>
+      </form>
+      <p className="auth-switch">
+        Already have an account? <NavLink to="/">Log in</NavLink>
+      </p>
+    </AuthLayout>
   );
 };
 

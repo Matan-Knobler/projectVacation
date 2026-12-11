@@ -7,16 +7,30 @@ import { removeAllFollowersAction } from '../../redux/FollowReducer';
 import { api, imageUrl } from '../../utils/dbURL_key';
 import { useSelector } from 'react-redux';
 import './VacationCard.css';
+import { destinationName } from '../../utils/format';
 import { FollowVacation } from '../../Hooks/followhook';
 
 type VacationCardProps = {
   vacation: Vacation;
 };
 
+// "2023-07-31" -> "31 Jul 2023"
 const dateFormat = (date: string) => {
-  const [year, month, day] = date.split('T')[0].split('-');
-  return `${day}/${month}/${year}`;
+  const [year, month, day] = date.split('T')[0].split('-').map(Number);
+  return new Date(year, month - 1, day).toLocaleDateString('en-GB', {
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric',
+  });
 };
+
+const nightsBetween = (start: string, end: string) => {
+  const ms = new Date(end.split('T')[0]).getTime() - new Date(start.split('T')[0]).getTime();
+  return Math.round(ms / 86_400_000);
+};
+
+// Some descriptions in the data start with "Description:", which the card doesn't need.
+const cleanDescription = (text: string) => text.replace(/^(\s*Description:\s*)+/i, '');
 
 const VacationCard: React.FC<VacationCardProps> = (props) => {
   const user = useSelector((state: RootState) => state.auth.user);
@@ -74,74 +88,88 @@ const VacationCard: React.FC<VacationCardProps> = (props) => {
     }
   };
 
+  const nights = nightsBetween(props.vacation.startDate, props.vacation.endDate);
+
   return (
-    <div className="vacationCard">
-      {!isAdmin ? (
-        <div>
-          <svg
-            onClick={handleCheckboxChange}
-            style={{ cursor: 'pointer' }}
-            width="30"
-            height="30"
-            viewBox="0 0 24 24"
-            fill={isFollowing ? 'red' : 'none'}
-            stroke={isFollowing ? 'red' : 'currentColor'}
-            strokeWidth="2"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          >
-            <path d="M12 21.35l-1.45-1.32C5.4 16.07 2 13.23 2 9.5 2 7.02 3.61 5 6 5c1.57 0 3.09.61 4 1.68A4.99 4.99 0 0 0 12 5c2.39 0 4 2.02 4 4.5 0 3.73-3.4 6.57-8.55 10.54L12 21.35z" />
-          </svg>
-          <div className="btnAction">
-            <label>
-              <h4>Followers: {followCount}</h4>
-            </label>
-          </div>
-        </div>
-      ) : (
-        <>
-          <div className="btnAction">
-            <button className="vacation_edit" onClick={handleEdit}>
-              Edit
-            </button>
-            <button className="vacation_delete" onClick={handleDelete}>
-              Delete
-            </button>
-          </div>
-        </>
-      )}
-      <div className="vacation_title">
-        Destination: {props.vacation.destination}
-        <div className="vacation_date">
-          {dateFormat(props.vacation.startDate)} to{' '}
-          {dateFormat(props.vacation.endDate)}
-        </div>
-      </div>
-      <div className="vacation_description">
-        Description: {props.vacation.description}
-      </div>
+    <article className="vacationCard">
       <div className="vacation_image">
         <img
-          alt="vacation"
+          alt={destinationName(props.vacation.destination)}
           src={imageUrl(props.vacation.image)}
           loading="lazy"
         />
       </div>
-      <div className="vacation_price">
-        Price: {props.vacation.price} <span>$</span>
+
+      <div className="vacation_body">
+        <h2 className="vacation_title">{destinationName(props.vacation.destination)}</h2>
+        <p className="vacation_date">
+          {dateFormat(props.vacation.startDate)} – {dateFormat(props.vacation.endDate)}
+          <span className="vacation_nights">
+            {nights} {nights === 1 ? 'night' : 'nights'}
+          </span>
+        </p>
+        <p className="vacation_description">
+          {cleanDescription(props.vacation.description)}
+        </p>
       </div>
+
+      {/* Tear line, like the stub of a ticket */}
+      <div className="vacation_perforation" aria-hidden="true" />
+
+      <div className="vacation_stub">
+        <div className="vacation_price">
+          ${props.vacation.price.toLocaleString('en-US')}
+        </div>
+
+        {isAdmin ? (
+          <div className="vacation_admin">
+            <button className="btn btn-secondary" onClick={handleEdit}>
+              Edit
+            </button>
+            <button className="btn btn-danger" onClick={handleDelete}>
+              Delete
+            </button>
+          </div>
+        ) : (
+          <button
+            className="follow_button"
+            aria-pressed={isFollowing}
+            aria-label={isFollowing ? 'Unfollow vacation' : 'Follow vacation'}
+            onClick={handleCheckboxChange}
+          >
+            <svg
+              className="follow_heart"
+              width="22"
+              height="22"
+              viewBox="0 0 24 24"
+              aria-hidden="true"
+            >
+              <path d="M12 20.5s-7.5-4.6-9.3-9.2C1.4 7.9 3.6 4.5 7 4.5c2 0 3.5 1.1 5 3 1.5-1.9 3-3 5-3 3.4 0 5.6 3.4 4.3 6.8-1.8 4.6-9.3 9.2-9.3 9.2z" />
+            </svg>
+            <span>{followCount}</span>
+          </button>
+        )}
+      </div>
+
       {isModalOpen && (
-        <div className="modal_overlay">
+        <div className="modal_overlay" role="dialog" aria-modal="true" aria-labelledby={`delete-${props.vacation.id}`}>
           <div className="modal_content">
-            <h2>Are you sure you want to delete this vacation?</h2>
+            <h2 id={`delete-${props.vacation.id}`}>
+              Delete the {destinationName(props.vacation.destination)} vacation?
+            </h2>
+            <p>This also removes everyone who follows it. It can't be undone.</p>
             <div className="modal_actions">
-              <button onClick={handleCancelDelete}>Cancel</button>
-              <button onClick={handleConfirmDelete}>Delete</button>
+              <button className="btn btn-secondary" onClick={handleCancelDelete}>
+                Cancel
+              </button>
+              <button className="btn btn-primary btn-delete" onClick={handleConfirmDelete}>
+                Delete vacation
+              </button>
             </div>
           </div>
         </div>
       )}
-    </div>
+    </article>
   );
 };
 

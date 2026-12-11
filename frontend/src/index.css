@@ -1,4 +1,169 @@
+@import "@fontsource/young-serif/400.css";
+@import "@fontsource/figtree/400.css";
+@import "@fontsource/figtree/500.css";
+@import "@fontsource/figtree/600.css";
+
+:root {
+  /* Palette: the sunny yellow and blue from the original site, made calmer */
+  --ink: #1d2b53;        /* navy: text, headings */
+  --ink-soft: #5a6585;   /* secondary text */
+  --sky: #f3f5f9;        /* page background */
+  --paper: #ffffff;      /* cards */
+  --line: #dfe3ea;       /* borders, dividers */
+  --sea: #1f5fd6;        /* ocean blue: primary actions, links */
+  --sea-dark: #174aa8;
+  --sun: #f5c542;        /* sun yellow: highlights */
+  --sun-soft: #fdf3d3;
+  --heart: #e5484d;      /* follow / delete */
+
+  --font-display: "Young Serif", Georgia, serif;
+  --font-body: "Figtree", system-ui, sans-serif;
+
+  --radius-lg: 10px;
+  --radius-sm: 8px;
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
 body {
-  background-image: url("https://wallpapers.com/images/featured/travel-ibk7fgrvtvhs7qzg.jpg");
-  background-size: cover;
+  margin: 0;
+  background: var(--sky);
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: 16px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--font-display);
+  font-weight: 400;
+  line-height: 1.15;
+  margin: 0;
+}
+
+a {
+  color: var(--sea);
+  font-weight: 600;
+}
+
+:focus-visible {
+  outline: 3px solid var(--sea);
+  outline-offset: 2px;
+}
+
+/* Buttons */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 40px;
+  padding: 0 18px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  font: 600 15px/1 var(--font-body);
+  cursor: pointer;
+  transition: transform 160ms var(--ease-out), background-color 160ms ease,
+    border-color 160ms ease, color 160ms ease;
+}
+
+.btn:active {
+  transform: scale(0.97);
+}
+
+.btn-primary {
+  background: var(--sea);
+  color: #fff;
+}
+
+.btn-secondary {
+  background: var(--paper);
+  border-color: var(--line);
+  color: var(--ink);
+}
+
+.btn-danger {
+  background: var(--paper);
+  border-color: #f2c4cb;
+  color: var(--heart);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .btn-primary:hover {
+    background: var(--sea-dark);
+  }
+  .btn-secondary:hover {
+    border-color: var(--ink-soft);
+  }
+  .btn-danger:hover {
+    background: #fdf0f2;
+  }
+}
+
+/* Form fields */
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: 100%;
+}
+
+.field label {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.field input {
+  width: 100%;
+  min-height: 44px;
+  padding: 0 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--paper);
+  color: var(--ink);
+  font: 400 16px var(--font-body);
+  transition: border-color 160ms ease;
+}
+
+.field input[type="file"] {
+  padding: 10px 14px;
+}
+
+.field input:focus {
+  border-color: var(--sea);
+  outline: none;
+}
+
+.error {
+  margin: 0;
+  color: var(--heart);
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.form-error {
+  margin: 0;
+  padding: 10px 14px;
+  border-radius: var(--radius-sm);
+  background: #fdf0f2;
+  color: var(--heart);
+  font-size: 14px;
+  font-weight: 500;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
 }

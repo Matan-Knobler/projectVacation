@@ -130,82 +130,101 @@ const VacationForm: React.FC = () => {
   const imageField = register('image', { required: !isEdit });
 
   return (
-    <div className="form">
-      <h2>{isEdit ? 'Edit Vacation' : 'Add Vacation'}</h2>
-      <form onSubmit={handleSubmit(submit)}>
-        <input
-          {...register('destination', { required: true })}
-          type="text"
-          placeholder="add destination"
-          defaultValue={vacationValue?.destination}
-        />
-        {errors.destination && <p className="error">Destination is required</p>}
+    <section className="vacation-form">
+      <h1>{isEdit ? 'Edit vacation' : 'Add a vacation'}</h1>
+      <form onSubmit={handleSubmit(submit)} noValidate>
+        <div className="field">
+          <label htmlFor="vf-destination">Destination</label>
+          <input
+            id="vf-destination"
+            {...register('destination', { required: true })}
+            type="text"
+            defaultValue={vacationValue?.destination}
+          />
+          {errors.destination && <p className="error">Enter a destination</p>}
+        </div>
 
-        <input
-          {...register('description', { required: true })}
-          type="text"
-          placeholder="add description"
-          defaultValue={vacationValue?.description}
-        />
-        {errors.description && <p className="error">Description is required</p>}
+        <div className="field">
+          <label htmlFor="vf-description">Description</label>
+          <textarea
+            id="vf-description"
+            rows={4}
+            {...register('description', { required: true })}
+            defaultValue={vacationValue?.description}
+          />
+          {errors.description && <p className="error">Enter a description</p>}
+        </div>
 
-        <input
-          {...register('startDate', { required: true })}
-          type="date"
-          defaultValue={vacationValue?.startDate}
-        />
-        {errors.startDate && <p className="error">Start date is required</p>}
+        <div className="field-row">
+          <div className="field">
+            <label htmlFor="vf-start">Start date</label>
+            <input
+              id="vf-start"
+              {...register('startDate', { required: true })}
+              type="date"
+              defaultValue={vacationValue?.startDate}
+            />
+            {errors.startDate && <p className="error">Pick a start date</p>}
+          </div>
+          <div className="field">
+            <label htmlFor="vf-end">End date</label>
+            <input
+              id="vf-end"
+              {...register('endDate', { required: true })}
+              type="date"
+              defaultValue={vacationValue?.endDate}
+            />
+            {errors.endDate && <p className="error">Pick an end date</p>}
+          </div>
+        </div>
 
-        <input
-          {...register('endDate', { required: true })}
-          type="date"
-          defaultValue={vacationValue?.endDate}
-        />
-        {errors.endDate && <p className="error">End date is required</p>}
+        <div className="field">
+          <label htmlFor="vf-price">Price in dollars</label>
+          <input
+            id="vf-price"
+            {...register('price', { required: true, min: 1, max: 10000 })}
+            defaultValue={vacationValue?.price}
+            type="number"
+            inputMode="numeric"
+          />
+          {errors.price?.type === 'required' && <p className="error">Enter a price</p>}
+          {(errors.price?.type === 'min' || errors.price?.type === 'max') && (
+            <p className="error">Price must be between $1 and $10,000</p>
+          )}
+        </div>
 
-        <input
-          {...imageField}
-          type="file"
-          accept="image/jpeg,image/png,image/webp"
-          onChange={(e) => {
-            imageField.onChange(e); // let react-hook-form store the file
-            displayImg(e); // and show a preview
-          }}
-        />
+        <div className="field">
+          <label htmlFor="vf-image">
+            {isEdit ? 'Replace image (optional)' : 'Image'}
+          </label>
+          <input
+            id="vf-image"
+            {...imageField}
+            type="file"
+            accept="image/jpeg,image/png,image/webp"
+            onChange={(e) => {
+              imageField.onChange(e); // let react-hook-form store the file
+              displayImg(e); // and show a preview
+            }}
+          />
+          {errors.image && <p className="error">Choose an image</p>}
+          {selectedImage && (
+            <img src={selectedImage} className="vacation-form-preview" alt="Selected" />
+          )}
+        </div>
 
-        <img
-          src={selectedImage}
-          id="displayUploadingImg"
-          alt=""
-          style={{ borderRadius: '10px', width: '100%', paddingBottom: '20px' }}
-        />
-        {errors.image && <p className="error">Image is required</p>}
+        {serverError && <p className="form-error">{serverError}</p>}
 
-        <input
-          {...register('price', { required: true, min: 1, max: 10000 })}
-          defaultValue={vacationValue?.price}
-          type="number"
-          placeholder="add price"
-        />
-        {errors.price?.type === 'required' && (
-          <p className="error">Price is required</p>
-        )}
-        {errors.price?.type === 'min' && (
-          <p className="error">Price must be greater than or equal to 1</p>
-        )}
-        {errors.price?.type === 'max' && (
-          <p className="error">Price must be less than or equal to 10000</p>
-        )}
-
-        {serverError && <p className="error">{serverError}</p>}
-
-        <div className="formButtons">
-          <div></div>
-          <button className='Add_button' type="submit">{isEdit ? 'Save' : 'Add'}</button>
-          <button className='Cancel_button' type="button" onClick={() => navigate('/home')}>Cancel</button>
+        <div className="vacation-form-actions">
+          <button className="btn btn-secondary" type="button" onClick={() => navigate('/home')}>
+            Cancel
+          </button>
+          <button className="btn btn-primary" type="submit">
+            {isEdit ? 'Save changes' : 'Add vacation'}
+          </button>
         </div>
       </form>
-    </div>
+    </section>
   );
 };
 

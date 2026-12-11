@@ -18,9 +18,7 @@ const Layout = () => {
 
   return (
     <div className='app'>
-      <div className='navbar'>
-        <header>{!hideNavBar && <NavBar />}</header>
-      </div>
+      {!hideNavBar && <NavBar />}
       <div className='main'>
         <main>
           <Routes>
