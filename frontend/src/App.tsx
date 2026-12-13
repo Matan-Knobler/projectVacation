@@ -14,7 +14,7 @@ import { usePageTitle } from './utils/usePageTitle';
 
 const Layout = () => {
   const location = useLocation();
-  const hideNavBar = ["/", "/register"].includes(location.pathname);
+  const hideNavBar = ["/login", "/register"].includes(location.pathname);
   const token = useSelector((state: RootState) => state.auth.token);
   const isAdmin = useSelector((state: RootState) => state.auth.user?.level);
   usePageTitle();
@@ -25,8 +25,10 @@ const Layout = () => {
       <div className='main'>
         <main>
           <Routes>
+            {/* The vacations page is open to everyone, so it is also the front page */}
+            <Route path="/" element={<Navigate to="/home" />} />
             <Route
-              path="/"
+              path="/login"
               element={token ? <Navigate to="/home" /> : <Login />}
             />
             <Route
@@ -35,7 +37,7 @@ const Layout = () => {
             />
             <Route
               path="/home"
-              element={token ? <Home /> : <Navigate to="/" />}
+              element={<Home />}
             />
 
             <Route
@@ -53,7 +55,7 @@ const Layout = () => {
             />
             <Route
               path="*"
-              element={token ? <Page404 /> : <Navigate to="/" />}
+              element={<Page404 />}
             />
           </Routes>
         </main>

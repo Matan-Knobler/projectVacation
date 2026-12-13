@@ -22,8 +22,14 @@ const adminToken = tokenFor(2, 1);
 beforeEach(() => execute.mockReset());
 
 describe("authentication", () => {
-  it("rejects requests without a token", async () => {
-    const res = await request(app).get("/vacations");
+  it("rejects a like from a guest without a token", async () => {
+    const res = await request(app).post("/follows/3");
+    expect(res.status).toBe(401);
+    expect(execute).not.toHaveBeenCalled();
+  });
+
+  it("rejects adding a vacation without a token", async () => {
+    const res = await request(app).post("/vacations");
     expect(res.status).toBe(401);
   });
 
@@ -36,6 +42,27 @@ describe("authentication", () => {
     const expired = jwt.sign({ id: 1, level: 0 }, "test-secret", { expiresIn: -10 });
     const res = await request(app).get("/vacations").set("Authorization", `Bearer ${expired}`);
     expect(res.status).toBe(401);
+  });
+});
+
+describe("public vacation list", () => {
+  it("shows the vacations to a guest with no token, with nothing liked", async () => {
+    execute.mockResolvedValueOnce([
+      { id: 1, destination: "Lisbon", followersCount: "3", isFollowing: "0" },
+    ]);
+    const res = await request(app).get("/vacations");
+
+    expect(res.status).toBe(200);
+    expect(res.body[0]).toMatchObject({ destination: "Lisbon", followersCount: 3, isFollowing: false });
+    expect(execute.mock.calls[0][1]).toEqual([0]); // no user id for a guest
+  });
+
+  it("uses the signed-in user's id when there is a token", async () => {
+    execute.mockResolvedValueOnce([]);
+    const res = await request(app).get("/vacations").set("Authorization", `Bearer ${userToken}`);
+
+    expect(res.status).toBe(200);
+    expect(execute.mock.calls[0][1]).toEqual([1]);
   });
 });
 

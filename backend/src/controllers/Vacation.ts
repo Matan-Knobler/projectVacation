@@ -88,7 +88,8 @@ export const getAllVacationsController = async (
   res: Response
 ) => {
   try {
-    const vacations = await getAllVacations(req.user!.id);
+    // A guest has no id; 0 matches no user, so isFollowing comes back false
+    const vacations = await getAllVacations(req.user?.id ?? 0);
     res.status(200).json(vacations);
   } catch (err: any) {
     console.error(err);
