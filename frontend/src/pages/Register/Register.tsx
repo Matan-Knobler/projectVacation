@@ -104,7 +104,7 @@ const Register = () => {
         </button>
       </form>
       <p className="auth-switch">
-        Already have an account? <NavLink to="/">Log in</NavLink>
+        Already have an account? <NavLink to="/login">Log in</NavLink>
       </p>
     </AuthLayout>
   );

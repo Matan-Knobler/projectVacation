@@ -22,7 +22,7 @@ const NavBar = () => {
 
   const handleLogout = () => {
     store.dispatch(setLogoutAction());
-    navigate("/");
+    navigate("/home"); // the vacations stay visible to a guest
   };
 
   return (
@@ -43,14 +43,25 @@ const NavBar = () => {
             </button>
           ))}
         </div>
-        <div className="nav-user">
-          <span>
-            {user?.firstName} {user?.lastName}
-          </span>
-          <button className="btn btn-secondary" onClick={handleLogout}>
-            Log out
-          </button>
-        </div>
+        {user ? (
+          <div className="nav-user">
+            <span>
+              {user.firstName} {user.lastName}
+            </span>
+            <button className="btn btn-secondary" onClick={handleLogout}>
+              Log out
+            </button>
+          </div>
+        ) : (
+          <div className="nav-user">
+            <button className="btn btn-secondary" onClick={() => navigate("/login")}>
+              Log in
+            </button>
+            <button className="btn btn-primary" onClick={() => navigate("/register")}>
+              Sign up
+            </button>
+          </div>
+        )}
       </div>
     </nav>
   );

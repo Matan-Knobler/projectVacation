@@ -17,10 +17,11 @@ type VacationCardProps = {
 
 const VacationCard: React.FC<VacationCardProps> = ({ vacation }) => {
   const isAdmin = useSelector((state: RootState) => state.auth.user?.level === 1);
+  const isGuest = useSelector((state: RootState) => !state.auth.token);
   const navigate = useNavigate();
   const { toggleFollow } = FollowVacation();
 
-  const [dialog, setDialog] = useState<'none' | 'details' | 'delete'>('none');
+  const [dialog, setDialog] = useState<'none' | 'details' | 'delete' | 'signIn'>('none');
   const [isSaving, setIsSaving] = useState(false);
   const name = destinationName(vacation.destination);
   const nights = nightsBetween(vacation.startDate, vacation.endDate);
@@ -41,6 +42,11 @@ const VacationCard: React.FC<VacationCardProps> = ({ vacation }) => {
   };
 
   const handleFollow = async () => {
+    // A guest can see the likes but needs an account to add one
+    if (isGuest) {
+      setDialog('signIn');
+      return;
+    }
     setIsSaving(true); // ignore double clicks while the request runs
     await toggleFollow(vacation.id, !vacation.isFollowing);
     setIsSaving(false);
@@ -107,6 +113,21 @@ const VacationCard: React.FC<VacationCardProps> = ({ vacation }) => {
           <div className="vacation_stub">
             <div className="vacation_price">${vacation.price.toLocaleString('en-US')}</div>
             {isAdmin ? adminButtons : followButton}
+          </div>
+        </Dialog>
+      )}
+
+      {dialog === 'signIn' && (
+        <Dialog labelledBy={`sign-in-${vacation.id}`} onClose={close}>
+          <h2 id={`sign-in-${vacation.id}`}>Log in to like {name}</h2>
+          <p>Your likes are saved to your account, so you need one first.</p>
+          <div className="dialog-actions">
+            <button className="btn btn-secondary" onClick={() => navigate('/register')}>
+              Sign up
+            </button>
+            <button className="btn btn-primary" onClick={() => navigate('/login')} data-autofocus>
+              Log in
+            </button>
           </div>
         </Dialog>
       )}

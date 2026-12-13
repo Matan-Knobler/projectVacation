@@ -7,6 +7,7 @@ A fullstack web app for browsing and following vacation deals, built as the fina
 ## Features
 
 - User registration and login with JWT authentication and bcrypt password hashing
+- Anyone can browse the vacations without an account; liking one asks the visitor to log in or sign up
 - Users can browse vacations, search by destination, sort them, filter them (following, happening now, upcoming), open the full details and follow or unfollow the ones they like
 - Admin can add, edit and delete vacations, with drag-and-drop image upload and a live preview of the card
 - Followers page for the admin: summary, bar chart with an average line and tooltips, table view and CSV export
@@ -42,7 +43,7 @@ DataBase/   MySQL table definitions and sample vacations
 | --- | --- | --- | --- |
 | POST | `/auth/register` | public | Create a user |
 | POST | `/auth/login` | public | Log in, returns user + JWT |
-| GET | `/vacations` | user | List all vacations, each with `followersCount` and `isFollowing` |
+| GET | `/vacations` | public | List all vacations, each with `followersCount` and `isFollowing` (always `false` without a token) |
 | POST | `/vacations` | admin | Add a vacation (multipart, with `image`) |
 | PUT | `/vacations/:id` | admin | Edit a vacation (new `image` is optional) |
 | DELETE | `/vacations/:id` | admin | Delete a vacation, its image and its follows |
@@ -85,7 +86,7 @@ npm test
    npm install
    npm start
    ```
-5. Log in with one of the demo accounts above, or register a new user. To make a user an admin, set its `level` to `1` in the `users` table and log in again.
+5. Log in with one of the demo accounts above, or register a new user. To log in as the admin, use the `ADMIN_EMAIL` and `ADMIN_PASSWORD` you set in `backend/.env`.
 
 ## Deploying
 

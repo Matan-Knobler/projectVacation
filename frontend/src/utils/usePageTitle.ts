@@ -2,7 +2,7 @@ import { useEffect } from "react";
 import { useLocation } from "react-router-dom";
 
 const TITLES: [RegExp, string][] = [
-  [/^\/$/, "Log in"],
+  [/^\/login$/, "Log in"],
   [/^\/register$/, "Create an account"],
   [/^\/home$/, "All vacations"],
   [/^\/addVacation$/, "Add a vacation"],
