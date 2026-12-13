@@ -28,3 +28,8 @@ services:
         sync: false
       - key: DB_DATABASE
         sync: false
+      # The site's only admin account. Set these in the Render dashboard.
+      - key: ADMIN_EMAIL
+        sync: false
+      - key: ADMIN_PASSWORD
+        sync: false
