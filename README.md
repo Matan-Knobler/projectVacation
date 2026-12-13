@@ -51,12 +51,13 @@ DataBase/   MySQL table definitions and sample vacations
 
 ## Demo accounts
 
-The sample data in `DataBase/` includes two accounts:
+The sample data in `DataBase/` includes a demo account for looking around:
 
 | Role | Email | Password |
 | --- | --- | --- |
 | Traveler | `demo@vacations.dev` | `demo1234` |
-| Admin | `admin@vacations.dev` | `admin1234` |
+
+There is no admin in the sample data. The server creates the only admin account on every start from the `ADMIN_EMAIL` and `ADMIN_PASSWORD` environment variables (set them in `backend/.env` locally, or in the hosting settings), and any other user that is an admin becomes a regular user.
 
 ## Tests
 
