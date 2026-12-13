@@ -91,7 +91,7 @@ const Register = () => {
             id="reg-password"
             {...register("password", {
               required: "Choose a password",
-              minLength: { value: 4, message: "At least 4 characters" },
+              minLength: { value: 8, message: "At least 8 characters" },
             })}
             type="password"
             autoComplete="new-password"

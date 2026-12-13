@@ -15,10 +15,10 @@ export const register = async (req: Request, res: Response) => {
     if (!EMAIL_PATTERN.test(email)) {
       return res.status(400).json({ message: "Invalid email address" });
     }
-    if (String(password).length < 4) {
+    if (String(password).length < 8) {
       return res
         .status(400)
-        .json({ message: "Password must be at least 4 characters" });
+        .json({ message: "Password must be at least 8 characters" });
     }
 
     const existingUser = await getUserByEmail(email);

@@ -1,6 +1,8 @@
 import request from "supertest";
 import jwt from "jsonwebtoken";
 import bcrypt from "bcrypt";
+import fs from "fs";
+import path from "path";
 
 // Replace the database with a fake, so the tests run without MySQL
 jest.mock("../src/utils/dal_mysql", () => ({
@@ -9,6 +11,7 @@ jest.mock("../src/utils/dal_mysql", () => ({
 }));
 import dal_mysql from "../src/utils/dal_mysql";
 import { createApp } from "../src/app";
+import { ASSETS_DIR } from "../src/middlewares/Upload";
 
 const execute = dal_mysql.execute as jest.Mock;
 process.env.JWT_SECRET = "test-secret";
@@ -146,5 +149,45 @@ describe("follows", () => {
   it("no longer exposes the list of who follows what", async () => {
     const res = await request(app).get("/follows").set("Authorization", `Bearer ${userToken}`);
     expect(res.status).toBe(404);
+  });
+});
+
+describe("registration", () => {
+  it("rejects a password shorter than 8 characters", async () => {
+    const res = await request(app)
+      .post("/auth/register")
+      .send({ firstName: "A", lastName: "B", email: "a@b.co", password: "1234567" });
+    expect(res.status).toBe(400);
+    expect(execute).not.toHaveBeenCalled();
+  });
+});
+
+describe("image upload", () => {
+  it("saves the file with an image extension, not the one from its name", async () => {
+    execute
+      .mockResolvedValueOnce([{ id: 5, image: "https://images.unsplash.com/photo-1" }]) // existing
+      .mockResolvedValueOnce([]) // no other vacation with this destination
+      .mockResolvedValueOnce({ affectedRows: 1 }) // update
+      .mockResolvedValueOnce([{ id: 5 }]); // updated vacation
+
+    const res = await request(app)
+      .put("/vacations/5")
+      .set("Authorization", `Bearer ${adminToken}`)
+      .field("destination", "Lisbon")
+      .field("description", "Sunny")
+      .field("startDate", "2027-05-01")
+      .field("endDate", "2027-05-06")
+      .field("price", "900")
+      .attach("image", Buffer.from("<script>alert(1)</script>"), {
+        filename: "evil.html",
+        contentType: "image/png",
+      });
+
+    expect(res.status).toBe(200);
+    const saved = execute.mock.calls
+      .flatMap((call) => call[1] ?? [])
+      .find((value: unknown) => typeof value === "string" && value.endsWith(".png")) as string;
+    expect(saved).toMatch(/^\d+-[0-9a-f-]+\.png$/);
+    fs.unlinkSync(path.join(ASSETS_DIR, saved));
   });
 });
