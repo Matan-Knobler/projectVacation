@@ -1,3 +1,4 @@
+import crypto from "crypto";
 import fs from "fs";
 import multer from "multer";
 import path from "path";
@@ -6,12 +7,19 @@ import path from "path";
 export const ASSETS_DIR = path.resolve(process.cwd(), "public/assets");
 fs.mkdirSync(ASSETS_DIR, { recursive: true });
 
-const ALLOWED_TYPES = ["image/jpeg", "image/png", "image/webp"];
+// Allowed image types and the extension each one is saved with.
+// The extension comes from this list, never from the uploaded file's name,
+// so a file can't be saved as .html or .js and then served from /assets.
+const EXTENSIONS: Record<string, string> = {
+  "image/jpeg": ".jpg",
+  "image/png": ".png",
+  "image/webp": ".webp",
+};
 
 const storage = multer.diskStorage({
   destination: (req, file, cb) => cb(null, ASSETS_DIR),
   filename: (req, file, cb) =>
-    cb(null, Date.now() + path.extname(file.originalname).toLowerCase()),
+    cb(null, `${Date.now()}-${crypto.randomUUID()}${EXTENSIONS[file.mimetype]}`),
 });
 
 // Accepts only JPEG/PNG/WebP images up to 5MB.
@@ -19,7 +27,7 @@ export const upload = multer({
   storage,
   limits: { fileSize: 5 * 1024 * 1024 },
   fileFilter: (req, file, cb) => {
-    if (ALLOWED_TYPES.includes(file.mimetype)) {
+    if (file.mimetype in EXTENSIONS) {
       cb(null, true);
     } else {
       cb(new Error("Only JPEG, PNG or WebP images are allowed"));

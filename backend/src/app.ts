@@ -12,6 +12,10 @@ import { ASSETS_DIR } from "./middlewares/Upload";
 // Builds the Express app without starting it, so tests can use it directly.
 export const createApp = () => {
   const app = express();
+  // On Render the app sits behind one proxy. Trusting it lets req.ip be the
+  // visitor's real address, so the login rate limit counts each visitor
+  // separately instead of putting everyone in one shared bucket.
+  app.set("trust proxy", 1);
   app.use(
     helmet({
       contentSecurityPolicy: {
