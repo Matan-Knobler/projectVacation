@@ -35,6 +35,7 @@ const today = () => new Date().toLocaleDateString('en-CA');
 const VacationList = () => {
   const vacations = useSelector((state: RootState) => state.vacation.vacations);
   const isAdmin = useSelector((state: RootState) => state.auth.user?.level === 1);
+  const token = useSelector((state: RootState) => state.auth.token);
 
   const [filters, setFilters] = useState<Filters>({
     favorites: false,
@@ -47,15 +48,19 @@ const VacationList = () => {
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState('');
 
-  // Load the vacations once. Each one already carries its follower count
-  // and whether this user follows it.
+  // Load the vacations, and again whenever someone logs in or out. Each one
+  // carries its follower count and whether this user follows it (a guest
+  // follows nothing).
   useEffect(() => {
     api
       .get('/vacations')
-      .then((response) => store.dispatch(getVacationsAction(response.data)))
+      .then((response) => {
+        store.dispatch(getVacationsAction(response.data));
+        setLoadError(''); // an expired login fails once, then loads as a guest
+      })
       .catch(() => setLoadError('Could not load vacations. Check that the server is running.'))
       .finally(() => setLoading(false));
-  }, []);
+  }, [token]);
 
   // Derived from the store and the filters on each change. (Keeping it in its
   // own state with a useEffect caused an endless re-render loop.)
@@ -160,7 +165,8 @@ const VacationList = () => {
         </div>
         {!isAdmin && (
           <div className="filters" role="group" aria-label="Filter vacations">
-            {FILTERS.map((filter) => (
+            {/* A guest follows nothing, so the Following filter would always be empty */}
+            {FILTERS.filter((filter) => token || filter.key !== 'favorites').map((filter) => (
               <button
                 key={filter.key}
                 className="filter-chip"

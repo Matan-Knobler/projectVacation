@@ -31,6 +31,18 @@ export const verifyToken = (
   }
 };
 
+// Like verifyToken, but a request with no token goes through as a guest
+// (req.user stays empty). A token that is there but invalid is still rejected,
+// so the site can notice an expired login and sign the user out.
+export const optionalToken = (
+  req: AuthRequest,
+  res: Response,
+  next: NextFunction
+) => {
+  if (!req.header("Authorization")) return next();
+  return verifyToken(req, res, next);
+};
+
 // Rejects requests whose :id is not a positive whole number.
 export const validateId = (req: Request, res: Response, next: NextFunction) => {
   const id = Number(req.params.id ?? req.params.vacationId);
