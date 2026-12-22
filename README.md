@@ -64,14 +64,14 @@ There is no admin in the sample data. The server creates the only admin account 
 
 ## Tests
 
-The frontend tests (`cd frontend && npm test`) cover the holidays, the planner and the vacation list.
-
 The backend has API tests (Jest + Supertest) that run without a database: authentication, admin-only routes, SQL injection, validation and follows. GitHub Actions runs them, plus the frontend build, on every push.
 
 ```
 cd backend
 npm test
 ```
+
+The frontend tests (`npm test` in `frontend/`) cover the holidays, the planner and the vacation list.
 
 ## Running locally
 
