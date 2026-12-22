@@ -2,6 +2,7 @@ import request from "supertest";
 import jwt from "jsonwebtoken";
 import bcrypt from "bcrypt";
 import fs from "fs";
+import path from "path";
 
 // Replace the database with a fake, so the tests run without MySQL
 jest.mock("../src/utils/dal_mysql", () => ({
@@ -73,12 +74,16 @@ describe("adding a vacation", () => {
     ["a start date in the past", { startDate: "2020-01-01" }],
     ["a price that isn't a number", { price: "cheap" }],
   ])("rejects %s and deletes the uploaded image", async (_name, change) => {
-    const before = fs.readdirSync(ASSETS_DIR).length;
+    const unlink = jest.spyOn(fs, "unlink");
     const res = await add(change);
     expect(res.status).toBe(400);
     expect(typeof res.body.error).toBe("string");
+
+    expect(unlink).toHaveBeenCalledTimes(1);
+    const uploaded = String(unlink.mock.calls[0][0]);
+    expect(path.dirname(uploaded)).toBe(ASSETS_DIR);
     await new Promise((r) => setTimeout(r, 50));
-    expect(fs.readdirSync(ASSETS_DIR)).toHaveLength(before);
+    expect(fs.existsSync(uploaded)).toBe(false);
   });
 
   it("looks for a duplicate by destination and start date together", async () => {
