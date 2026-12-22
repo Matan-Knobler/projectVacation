@@ -4,6 +4,18 @@
 
 A fullstack web app that turns a few days off into the longest possible break around the holidays in Israel, with sample vacations to browse and follow. Built as the final project of the John Bryce Fullstack Developer course.
 
+**Live site: [vacation-days.onrender.com](https://vacation-days.onrender.com)**
+
+![Choosing how many days off to use, and getting the longest break around the holidays](docs/planner.gif)
+
+The holidays and the flight searches are real. The vacations and their prices are samples.
+
+## How it runs
+
+The site and the API run separately. The React app is a static site, so it opens right away. The API is a Node server on Render's free plan, which falls asleep after 15 quiet minutes, so the site wakes it up in the background and the planner works in the meantime. The data is in TiDB Cloud, a MySQL-compatible database.
+
+Every pull request runs the tests in GitHub Actions, with a real MySQL database for the parts that need one. Merging to `main` deploys both the site and the API. The servers are described in one file, `render.yaml`, and `/health` shows which commit is live.
+
 ## Features
 
 - Days-off planner: choose how many days off you have and get the longest breaks of the coming year, each with a Google Flights search from Tel Aviv. It runs in the browser, using its built-in Hebrew calendar, and the holidays are tested against [Hebcal](https://www.hebcal.com) for 2026–2045
@@ -31,7 +43,7 @@ A fullstack web app that turns a few days off into the longest possible break ar
 - Login and register are rate limited (20 attempts per 15 minutes)
 - Users only see follower counts, not which user follows which vacation
 - Login gives the same answer, in the same time, for an unknown email and a wrong password
-- Image uploads are limited to JPEG / PNG / WebP up to 5MB, and are kept on [Cloudinary](https://cloudinary.com), because the free server's disk is erased on every deploy
+- Image uploads are limited to JPEG / PNG / WebP up to 5MB. With a `CLOUDINARY_URL` they are kept on [Cloudinary](https://cloudinary.com), because the free server's disk is erased on every deploy
 
 ## Project structure
 
@@ -67,7 +79,7 @@ There is no admin in the sample data. The server creates the only admin account 
 
 ## Tests
 
-The backend has API tests (Jest + Supertest): authentication, admin-only routes, SQL injection, validation and follows. Most run without a database. The ones in `tests/database.test.ts` need a real, empty MySQL database (set the `DB_*` variables) and run only when `TEST_DB=1`. GitHub Actions runs all of them, plus the frontend build, on every push.
+The backend has API tests (Jest + Supertest): authentication, admin-only routes, SQL injection, validation and follows. Most run without a database. The ones in `tests/database.test.ts` need a real, empty MySQL database (set the `DB_*` variables) and run only when `TEST_DB=1`. GitHub Actions runs all of them, plus the frontend build, on every pull request.
 
 ```
 cd backend
@@ -93,7 +105,7 @@ The frontend tests (`npm test` in `frontend/`) cover the holidays, the planner a
    npm install
    npm start
    ```
-5. Log in with one of the demo accounts above, or register a new user. To log in as the admin, use the `ADMIN_EMAIL` and `ADMIN_PASSWORD` you set in `backend/.env`.
+5. Log in with the demo account above, or register a new user. To log in as the admin, use the `ADMIN_EMAIL` and `ADMIN_PASSWORD` you set in `backend/.env`.
 
 ## Deploying
 
@@ -103,7 +115,7 @@ The repository is ready for [Render](https://render.com) with a MySQL-compatible
 2. On Render choose **New → Blueprint** and pick this repository. Render reads `render.yaml`.
 3. Fill in `DB_HOST`, `DB_PORT`, `DB_USER`, `DB_PASSWORD` and `DB_DATABASE`. `JWT_SECRET` is generated for you. Add `CLOUDINARY_URL` to keep uploaded photos (without it they are lost on the next deploy).
 
-In production the React app is a static site, which opens right away, and the API is a separate Node service. The free service falls asleep after 15 quiet minutes, so the site wakes it up in the background and waits for it. On first start it creates the tables and loads the sample data. One-time changes to existing data are in `backend/src/logic/MigrationLogic.ts`: each runs once, on the first start after it was added.
+On first start the server creates the tables and loads the sample data. One-time changes to existing data are in `backend/src/logic/MigrationLogic.ts`: each runs once, on the first start after it was added.
 
 To check which version is live, open `/health`: `commit` should match the latest commit on `main`.
 
