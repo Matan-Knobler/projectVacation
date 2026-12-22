@@ -11,12 +11,12 @@ const NavBar = () => {
   const isAdmin = user?.level === 1;
 
   const pages = [
-    { name: "Plan days off", path: "/" },
+    { name: "Planner", path: "/" },
     { name: "Vacations", path: "/home" },
     ...(isAdmin
       ? [
           { name: "Add vacation", path: "/addVacation" },
-          { name: "Followers chart", path: "/followersChart" },
+          { name: "Followers", path: "/followersChart" },
         ]
       : []),
   ];

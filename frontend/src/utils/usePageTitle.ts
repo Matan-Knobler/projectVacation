@@ -5,7 +5,7 @@ const TITLES: [RegExp, string][] = [
   [/^\/$/, "Plan your days off"],
   [/^\/login$/, "Log in"],
   [/^\/register$/, "Create an account"],
-  [/^\/home$/, "All vacations"],
+  [/^\/home$/, "Vacations to browse"],
   [/^\/addVacation$/, "Add a vacation"],
   [/^\/editVacation\//, "Edit vacation"],
   [/^\/followersChart$/, "Followers"],

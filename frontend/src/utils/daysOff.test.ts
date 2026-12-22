@@ -53,7 +53,7 @@ describe("longest breaks", () => {
       start: "2027-04-22",
       end: "2027-05-01",
       length: 10,
-      holidays: ["Passover", "Last day of Passover"],
+      holidays: ["Passover"],
     });
   });
 

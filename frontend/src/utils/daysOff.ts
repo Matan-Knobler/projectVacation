@@ -40,7 +40,7 @@ const HOLIDAYS: Record<string, string> = {
   "Tishri 15": "Sukkot",
   "Tishri 22": "Simchat Torah",
   "Nisan 15": "Passover",
-  "Nisan 21": "Last day of Passover",
+  "Nisan 21": "Passover",
   "Sivan 6": "Shavuot",
 };
 
