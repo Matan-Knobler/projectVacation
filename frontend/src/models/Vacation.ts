@@ -2,6 +2,8 @@ export interface Vacation {
     id: number;
     description: string;
     destination: string;
+    destinationHe?: string | null; // optional Hebrew texts
+    descriptionHe?: string | null;
     image: string;
     startDate: string;
     endDate: string;

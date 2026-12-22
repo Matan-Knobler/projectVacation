@@ -1,0 +1,14 @@
+-- Hebrew names and descriptions for the sample vacations.
+-- The server runs this once by itself (see backend/src/logic/MigrationLogic.ts).
+UPDATE vacations SET destinationHe = 'סין', descriptionHe = 'הליכה על החומה הסינית, הסמטאות הישנות של בייג׳ינג והעיר האסורה. שנים־עשר לילות מספיקים ליותר מעיר אחת.' WHERE id = 48 AND destination = 'China' AND destinationHe IS NULL;
+UPDATE vacations SET destinationHe = 'יוון', descriptionHe = 'כפרים לבנים, ים כחול וארוחות ערב ארוכות. דצמבר שקט וקריר: שבוע של הליכות ואוכל טוב, לא של חוף.' WHERE id = 49 AND destination = 'Greece' AND destinationHe IS NULL;
+UPDATE vacations SET destinationHe = 'בודפשט', descriptionHe = 'מרחצאות חמים בקור של החורף, בתי קפה מפוארים והדנובה מוארת בלילה. עיר קטנה מספיק לסוף שבוע ארוך.' WHERE id = 50 AND destination = 'Budapest' AND destinationHe IS NULL;
+UPDATE vacations SET destinationHe = 'איטליה', descriptionHe = 'תשעה לילות של ערים עתיקות, אמנות ואוכל מעולה. במאי כבר חם, והעומס של הקיץ עוד לא הגיע.' WHERE id = 51 AND destination = 'Italy' AND destinationHe IS NULL;
+UPDATE vacations SET destinationHe = 'צרפת', descriptionHe = 'פריז לפני חג המולד: אורות בשדרות, מוזיאונים גדולים לשעות הקרות ומאפייה חמה בכל פינה.' WHERE id = 52 AND destination = 'France' AND destinationHe IS NULL;
+UPDATE vacations SET destinationHe = 'טוקיו', descriptionHe = 'בדרך כלל זו תקופת פריחת הדובדבן. מקדשים באסקוסה, אורות ניאון בשיבויה, ואחד־עשר לילות להכיר את העיר.' WHERE id = 53 AND destination = 'Tokyo' AND destinationHe IS NULL;
+UPDATE vacations SET destinationHe = 'מצרים', descriptionHe = 'הפירמידות של גיזה, המקדשים של לוקסור וימים נעימים באמצע החורף. שבוע שלם לחמשת אלפים שנות היסטוריה.' WHERE id = 54 AND destination = 'Egypt' AND destinationHe IS NULL;
+UPDATE vacations SET destinationHe = 'דובאי', descriptionHe = 'ימים חמימים ויבשים בדצמבר. תצפית מהבורג׳ ח׳ליפה, מיקוח בשווקים שליד הקריק וערב במדבר.' WHERE id = 55 AND destination = 'Dubai' AND destinationHe IS NULL;
+UPDATE vacations SET destinationHe = 'ניו יורק', descriptionHe = 'שמונה לילות לסנטרל פארק, למוזיאונים ולהליכה על גשר ברוקלין. ביוני הערבים ארוכים וחמים.' WHERE id = 56 AND destination = 'New York' AND destinationHe IS NULL;
+UPDATE vacations SET destinationHe = 'רומא', descriptionHe = 'הקולוסיאום, הפנתאון וגלידה בדרך חזרה. בספטמבר השיא של חום הקיץ כבר מאחור.' WHERE id = 57 AND destination = 'Rome' AND destinationHe IS NULL;
+UPDATE vacations SET destinationHe = 'דנמרק', descriptionHe = 'קופנהגן על אופניים, שחייה בנמל ואור יום עד שעה מאוחרת. תשובה קרירה ליולי בארץ.' WHERE id = 58 AND destination = 'Denmark' AND destinationHe IS NULL;
+UPDATE vacations SET destinationHe = 'לונדון', descriptionHe = 'ארבעה לילות של מוזיאונים בחינם, שווקים ותיאטרון. פברואר אפור, אז כדאי להביא מעיל גשם ולהזמין הצגה טובה.' WHERE id = 59 AND destination = 'London' AND destinationHe IS NULL;

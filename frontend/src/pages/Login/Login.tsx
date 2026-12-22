@@ -4,6 +4,7 @@ import { store } from "../../redux/Store";
 import { setLoginAction } from "../../redux/AuthReducer";
 import { useState } from "react";
 import { api, errorMessage } from "../../utils/dbURL_key";
+import { useSettings } from "../../i18n/settings";
 import AuthLayout from "../../components/AuthLayout/AuthLayout";
 
 type FormData = {
@@ -16,6 +17,7 @@ type FormData = {
 const DEMO = { email: "demo@vacations.dev", password: "demo1234" };
 
 const Login: React.FC = () => {
+  const { t } = useSettings();
   const {
     register,
     handleSubmit,
@@ -35,7 +37,7 @@ const Login: React.FC = () => {
         navigate("/home");
       }
     } catch (error) {
-      setServerError(errorMessage(error, "Login failed"));
+      setServerError(errorMessage(error, t.loginFailed));
     }
   };
 
@@ -46,17 +48,17 @@ const Login: React.FC = () => {
   };
 
   return (
-    <AuthLayout title="Log in" subtitle="Welcome back. Log in to follow vacations.">
+    <AuthLayout title={t.logIn} subtitle={t.loginSubtitle}>
       <form onSubmit={handleSubmit(login)} noValidate>
         <div className="field">
-          <label htmlFor="login-email">Email</label>
+          <label htmlFor="login-email">{t.email}</label>
           <input
             id="login-email"
             {...register("email", {
-              required: "Enter your email",
+              required: t.enterEmail,
               pattern: {
                 value: /^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$/i,
-                message: "Enter a valid email, like name@example.com",
+                message: t.invalidEmail,
               },
             })}
             type="email"
@@ -65,15 +67,11 @@ const Login: React.FC = () => {
           {errors.email && <p className="error">{errors.email.message}</p>}
         </div>
         <div className="field">
-          <label htmlFor="login-password">Password</label>
+          <label htmlFor="login-password">{t.password}</label>
           <input
             id="login-password"
             {...register("password", {
-              required: "Enter your password",
-              minLength: {
-                value: 4,
-                message: "Password must be at least 4 characters",
-              },
+              required: t.enterPassword,
             })}
             type="password"
             autoComplete="current-password"
@@ -82,14 +80,14 @@ const Login: React.FC = () => {
         </div>
         {serverError && <p className="form-error">{serverError}</p>}
         <button type="submit" className="btn btn-primary" disabled={isSubmitting || isDemoLoading}>
-          {isSubmitting ? "Logging in…" : "Log in"}
+          {isSubmitting ? t.loggingIn : t.logIn}
         </button>
       </form>
       <button className="btn btn-secondary auth-demo" onClick={loginAsDemo} disabled={isSubmitting || isDemoLoading}>
-        {isDemoLoading ? "Logging in…" : "Try the demo account"}
+        {isDemoLoading ? t.loggingIn : t.tryDemo}
       </button>
       <p className="auth-switch">
-        New here? <NavLink to="/register">Create an account</NavLink>
+        {t.newHere} <NavLink to="/register">{t.createAccount}</NavLink>
       </p>
     </AuthLayout>
   );

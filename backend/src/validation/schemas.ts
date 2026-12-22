@@ -14,6 +14,15 @@ const text = (label: string, max: number) =>
     .min(1, `${label} is required`)
     .max(max, `${label} can be up to ${max} characters`);
 
+// The Hebrew name and description may be left empty
+const optionalText = (label: string, max: number) =>
+  z
+    .string(`${label} must be text`)
+    .trim()
+    .max(max, `${label} can be up to ${max} characters`)
+    .optional()
+    .transform((value) => value || null);
+
 const email = z
   .string({ error: "Email is required" })
   .max(255, "Email can be up to 255 characters")
@@ -49,6 +58,8 @@ export const vacationSchema = z
   .object({
     destination: text("Destination", 45),
     description: text("Description", 1000),
+    destinationHe: optionalText("Hebrew destination", 45),
+    descriptionHe: optionalText("Hebrew description", 1000),
     startDate: date("Start date"),
     endDate: date("End date"),
     price: z.coerce

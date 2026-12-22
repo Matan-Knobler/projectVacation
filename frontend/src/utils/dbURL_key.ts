@@ -1,4 +1,5 @@
 import axios from "axios";
+import { getSettings, strings } from "../i18n/settings";
 import { setLogoutAction } from "../redux/AuthReducer";
 import { store } from "../redux/Store";
 
@@ -48,6 +49,10 @@ api.interceptors.response.use(
   }
 );
 
-// Reads the error message the server sent, or falls back to a generic one.
-export const errorMessage = (error: any, fallback = "Something went wrong") =>
-  error?.response?.data?.message || error?.response?.data?.error || fallback;
+// Reads the error message the server sent, or falls back to a generic one. The server
+// answers in English; in Hebrew, a message without a translation becomes the generic one.
+export const errorMessage = (error: any, fallback: string): string => {
+  const message = error?.response?.data?.message || error?.response?.data?.error;
+  if (!message) return fallback;
+  return getSettings().language === "en" ? message : strings().server[message] ?? fallback;
+};

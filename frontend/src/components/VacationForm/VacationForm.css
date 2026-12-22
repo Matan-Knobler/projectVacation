@@ -59,6 +59,7 @@
 /* "$" inside the price field */
 .price-input {
   position: relative;
+  direction: ltr;
 }
 
 .price-input span {
