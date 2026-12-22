@@ -59,6 +59,14 @@
   gap: 24px;
 }
 
+.vacations-waking:empty {
+  display: none;
+}
+
+.vacations-waking {
+  margin: 0 0 20px;
+}
+
 .vacations-empty {
   padding: 48px 0;
   color: var(--ink-soft);

@@ -1,4 +1,5 @@
 import { useSelector } from 'react-redux';
+import { Link } from 'react-router-dom';
 import { useEffect, useMemo, useState } from 'react';
 import { RootState, store } from '../../redux/Store';
 import { getVacationsAction } from '../../redux/VacationReducer';
@@ -46,6 +47,7 @@ const VacationList = () => {
   const [sort, setSort] = useState<SortKey>('date');
   const [currentPage, setCurrentPage] = useState(1);
   const [loading, setLoading] = useState(true);
+  const [isSlow, setIsSlow] = useState(false); // the server is probably waking up
   const [loadFailed, setLoadFailed] = useState(false);
 
   // Load the vacations, and again whenever someone logs in or out. Each one
@@ -61,6 +63,12 @@ const VacationList = () => {
       .catch(() => setLoadFailed(true))
       .finally(() => setLoading(false));
   }, [token]);
+
+  useEffect(() => {
+    if (!loading) return;
+    const timer = setTimeout(() => setIsSlow(true), 3000);
+    return () => clearTimeout(timer);
+  }, [loading]);
 
   // Derived from the store and the filters on each change. (Keeping it in its
   // own state with a useEffect caused an endless re-render loop.)
@@ -108,11 +116,20 @@ const VacationList = () => {
   const renderContent = () => {
     if (loading) {
       return (
-        <div className="vacationList" aria-busy="true">
-          {Array.from({ length: 6 }, (_, i) => (
-            <div key={i} className="vacationCard vacationCard--skeleton" />
-          ))}
-        </div>
+        <>
+          <p className="vacations-waking" role="status">
+            {isSlow && (
+              <>
+                {t.waking} <Link to="/">{t.wakingHint}</Link>
+              </>
+            )}
+          </p>
+          <div className="vacationList" aria-busy="true">
+            {Array.from({ length: 6 }, (_, i) => (
+              <div key={i} className="vacationCard vacationCard--skeleton" />
+            ))}
+          </div>
+        </>
       );
     }
     if (loadFailed) {
