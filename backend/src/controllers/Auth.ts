@@ -3,23 +3,15 @@ import { Request, Response } from "express";
 import jwt from "jsonwebtoken";
 import { getUserByEmail, userRegister } from "../logic/UserLogic";
 
-const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+// A real bcrypt hash that matches no password. Login compares against it when the
+// email isn't registered, so both cases take the same time. Without it, a fast
+// answer would reveal that the email has no account.
+const NO_USER_HASH = "$2b$10$4RHdaoMNObj.KoZxlfnUDOlxE8QYJpVxVFGcNF2VDZBOo4fO6NlPy";
 
+// The fields in req.body were already checked by validate() in routes/Auth.ts.
 export const register = async (req: Request, res: Response) => {
   try {
     const { firstName, lastName, email, password } = req.body;
-
-    if (!firstName || !lastName || !email || !password) {
-      return res.status(400).json({ message: "All fields are required" });
-    }
-    if (!EMAIL_PATTERN.test(email)) {
-      return res.status(400).json({ message: "Invalid email address" });
-    }
-    if (String(password).length < 8) {
-      return res
-        .status(400)
-        .json({ message: "Password must be at least 8 characters" });
-    }
 
     const existingUser = await getUserByEmail(email);
     if (existingUser) {
@@ -31,6 +23,11 @@ export const register = async (req: Request, res: Response) => {
 
     res.status(201).json({ message: "User created successfully" });
   } catch (err: any) {
+    // Two requests with the same email at the same moment: both pass the check
+    // above, and the database's UNIQUE rule stops the second one
+    if (err?.code === "ER_DUP_ENTRY") {
+      return res.status(409).json({ message: "Email already exists" });
+    }
     console.error(err);
     res.status(500).json({ message: "Registration failed" });
   }
@@ -39,17 +36,11 @@ export const register = async (req: Request, res: Response) => {
 export const login = async (req: Request, res: Response) => {
   try {
     const { email, password } = req.body;
-    if (!email || !password) {
-      return res.status(400).json({ message: "Email and password are required" });
-    }
-
     const user = await getUserByEmail(email);
-    const isMatch = user?.password
-      ? await bcrypt.compare(password, user.password)
-      : false;
+    const isMatch = await bcrypt.compare(password, user?.password ?? NO_USER_HASH);
 
-    // Same answer for unknown email and wrong password, so the response
-    // doesn't reveal which emails are registered.
+    // Same answer (and same time) for unknown email and wrong password, so the
+    // response doesn't reveal which emails are registered.
     if (!user || !isMatch) {
       return res.status(401).json({ message: "Email or password incorrect" });
     }

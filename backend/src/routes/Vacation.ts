@@ -7,6 +7,8 @@ import {
 } from "../controllers/Vacation";
 import { optionalToken, validateId, verifyAdmin, verifyToken } from "../middlewares/Auth";
 import { upload } from "../middlewares/Upload";
+import { validate } from "../middlewares/Validate";
+import { newVacationSchema, vacationSchema } from "../validation/schemas";
 
 const router = express.Router();
 
@@ -14,8 +16,8 @@ const router = express.Router();
 router.get("/", optionalToken, getAllVacationsController);
 
 // Admin only
-router.post("/", verifyToken, verifyAdmin, upload.single("image"), createVacation);
-router.put("/:id", validateId, verifyToken, verifyAdmin, upload.single("image"), updateVacationController);
+router.post("/", verifyToken, verifyAdmin, upload.single("image"), validate(newVacationSchema), createVacation);
+router.put("/:id", validateId, verifyToken, verifyAdmin, upload.single("image"), validate(vacationSchema), updateVacationController);
 router.delete("/:id", validateId, verifyToken, verifyAdmin, deleteVacationController);
 
 export default router;
