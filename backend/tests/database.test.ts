@@ -2,6 +2,7 @@ import request from "supertest";
 import dal_mysql from "../src/utils/dal_mysql";
 import tableLogic from "../src/logic/MysqlTableLogic";
 import { ensureAdmin } from "../src/logic/AdminLogic";
+import { runMigrations } from "../src/logic/MigrationLogic";
 import { createApp } from "../src/app";
 
 // The other tests use a fake database, so they can't notice a value that doesn't
@@ -79,5 +80,29 @@ describeWithDb("with a real database", () => {
     const token = await login(admin);
     await dal_mysql.execute("UPDATE users SET level = 0 WHERE email = ?", [admin.email]);
     expect((await addTrip(token)).status).toBe(403);
+  });
+
+  it("moves old emails to lowercase once, and leaves double accounts alone", async () => {
+    jest.spyOn(console, "log").mockImplementation(() => {});
+    const add = (email: string) =>
+      dal_mysql.execute("INSERT INTO users (firstName, lastName, email, password) VALUES ('a', 'b', ?, 'x')", [email]);
+    await add(`Old-${run}@Site.dev`);
+    // Only possible in a database that tells capital letters apart, like TiDB
+    const isDouble = await add(`twice-${run}@site.dev`)
+      .then(() => add(`Twice-${run}@site.dev`))
+      .then(() => true, () => false);
+
+    await dal_mysql.execute("DROP TABLE IF EXISTS migrations");
+    await runMigrations();
+
+    const emails = async () =>
+      (await dal_mysql.execute("SELECT email FROM users WHERE email LIKE ?", [`%${run}@%`])).map((u: any) => u.email);
+    expect(await emails()).toContain(`old-${run}@site.dev`);
+    if (isDouble) expect(await emails()).toContain(`Twice-${run}@site.dev`);
+
+    // The second start has nothing left to do
+    const execute = jest.spyOn(dal_mysql, "execute");
+    await runMigrations();
+    expect(execute).toHaveBeenCalledTimes(2);
   });
 });

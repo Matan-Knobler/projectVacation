@@ -58,6 +58,24 @@ describe("bad input gets a 400, not a 500", () => {
   });
 });
 
+describe("capital letters in an email", () => {
+  it("don't matter when registering", async () => {
+    execute.mockResolvedValue([]);
+    const res = await request(app)
+      .post("/auth/register")
+      .send({ firstName: "A", lastName: "B", email: "Dana@Site.dev", password: "long-enough" });
+    expect(res.status).toBe(201);
+    expect(execute.mock.calls[0][1]).toEqual(["dana@site.dev"]);
+    expect(execute.mock.calls[1][1][2]).toBe("dana@site.dev");
+  });
+
+  it("don't matter when logging in", async () => {
+    execute.mockResolvedValue([]);
+    await request(app).post("/auth/login").send({ email: "Dana@Site.dev", password: "x" });
+    expect(execute.mock.calls[0][1]).toEqual(["dana@site.dev"]);
+  });
+});
+
 describe("adding a vacation", () => {
   const valid = { destination: "Lisbon", description: "Sunny", startDate: day(30), endDate: day(35), price: "900" };
   const add = (change: Record<string, string> = {}) => {

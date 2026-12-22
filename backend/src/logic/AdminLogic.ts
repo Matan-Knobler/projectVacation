@@ -6,7 +6,8 @@ import { getUserByEmail } from "./UserLogic";
 // ADMIN_EMAIL / ADMIN_PASSWORD environment variables.
 // Runs on every server start, so changing the password in the hosting
 // settings (and restarting) is enough to change the admin's password.
-export const ensureAdmin = async (email: string, password: string) => {
+export const ensureAdmin = async (adminEmail: string, password: string) => {
+  const email = adminEmail.trim().toLowerCase(); // like every other email in the table
   const hashedPassword = await bcrypt.hash(password, 10);
 
   const existing = await getUserByEmail(email);

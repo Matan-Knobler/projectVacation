@@ -17,7 +17,10 @@ const text = (label: string, max: number) =>
 const email = z
   .string({ error: "Email is required" })
   .max(255, "Email can be up to 255 characters")
-  .regex(EMAIL_PATTERN, "Invalid email address");
+  .regex(EMAIL_PATTERN, "Invalid email address")
+  // Dana@site.dev and dana@site.dev are the same person. Some databases (TiDB)
+  // treat them as different texts, so emails are always kept in lowercase.
+  .toLowerCase();
 
 export const registerSchema = z.object({
   firstName: text("First name", 45),
@@ -34,7 +37,7 @@ export const registerSchema = z.object({
 // Login doesn't repeat the registration rules, so a wrong password always gets
 // the same answer. It only makes sure both values are text.
 export const loginSchema = z.object({
-  email: z.string({ error: "Email and password are required" }).min(1, "Email and password are required"),
+  email: z.string({ error: "Email and password are required" }).min(1, "Email and password are required").toLowerCase(),
   password: z.string({ error: "Email and password are required" }).min(1, "Email and password are required"),
 });
 
