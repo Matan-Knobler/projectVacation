@@ -8,12 +8,15 @@ import { RootState, store } from '../../redux/Store';
 import { Vacation } from '../../models/Vacation';
 import TicketCard from '../VacationCard/TicketCard';
 import { toast } from '../../utils/toast';
-import { destinationName, today } from '../../utils/format';
+import { useSettings } from '../../i18n/settings';
+import { descriptionOf, nameOf, today } from '../../utils/format';
 import './VacationForm.css';
 
 interface VacationFormData {
   destination: string;
   description: string;
+  destinationHe: string;
+  descriptionHe: string;
   startDate: string;
   endDate: string;
   price: number;
@@ -21,6 +24,7 @@ interface VacationFormData {
 }
 
 const VacationForm: React.FC = () => {
+  const { t } = useSettings();
   const { id } = useParams();
   const isEdit = !!id;
   const navigate = useNavigate();
@@ -56,6 +60,8 @@ const VacationForm: React.FC = () => {
     reset({
       destination: existing.destination,
       description: existing.description,
+      destinationHe: existing.destinationHe ?? '',
+      descriptionHe: existing.descriptionHe ?? '',
       startDate: existing.startDate.slice(0, 10),
       endDate: existing.endDate.slice(0, 10),
       price: existing.price,
@@ -88,6 +94,8 @@ const VacationForm: React.FC = () => {
     const formData = new FormData();
     formData.append('destination', data.destination);
     formData.append('description', data.description);
+    formData.append('destinationHe', data.destinationHe);
+    formData.append('descriptionHe', data.descriptionHe);
     formData.append('startDate', data.startDate);
     formData.append('endDate', data.endDate);
     formData.append('price', String(data.price));
@@ -97,14 +105,14 @@ const VacationForm: React.FC = () => {
     try {
       if (isEdit) {
         await api.put(`/vacations/${id}`, formData);
-        toast('Changes saved');
+        toast(t.saved);
       } else {
         await api.post('/vacations', formData);
-        toast(`${destinationName(data.destination)} added`);
+        toast(t.added(nameOf(data)));
       }
       navigate('/home');
     } catch (error: any) {
-      setServerError(errorMessage(error, isEdit ? 'Could not save vacation' : 'Could not add vacation'));
+      setServerError(errorMessage(error, t.saveFailed));
     }
   };
 
@@ -114,47 +122,68 @@ const VacationForm: React.FC = () => {
   return (
     <section className="vacation-form-page">
       <div className="vacation-form">
-        <h1>{isEdit ? 'Edit vacation' : 'Add a vacation'}</h1>
+        <h1>{isEdit ? t.titleEdit : t.titleAdd}</h1>
         <p className="vacation-form-intro">
-          {isEdit
-            ? 'Change any detail. Travelers see the update right away.'
-            : 'Fill in the details. The preview shows the card travelers will see.'}
+          {isEdit ? t.editIntro : t.addIntro}
         </p>
 
         <form onSubmit={handleSubmit(submit)} noValidate>
           <div className="field">
-            <label htmlFor="vf-destination">Destination</label>
+            <label htmlFor="vf-destination">{t.destination}</label>
             <input
               id="vf-destination"
               {...register('destination', { required: true, maxLength: 45 })}
               type="text"
               placeholder="Lisbon"
             />
-            {errors.destination?.type === 'required' && <p className="error">Enter a destination</p>}
-            {errors.destination?.type === 'maxLength' && <p className="error">Keep it under 45 characters</p>}
+            {errors.destination?.type === 'required' && <p className="error">{t.enterDestination}</p>}
+            {errors.destination?.type === 'maxLength' && <p className="error">{t.upTo(45)}</p>}
           </div>
 
           <div className="field">
-            <label htmlFor="vf-description">Description</label>
+            <label htmlFor="vf-description">{t.description}</label>
             <textarea
               id="vf-description"
               rows={4}
               {...register('description', { required: true, maxLength: 1000 })}
-              placeholder="What makes this place worth the trip?"
+              placeholder={t.descriptionPlaceholder}
             />
-            {errors.description?.type === 'required' && <p className="error">Enter a description</p>}
-            {errors.description?.type === 'maxLength' && <p className="error">Keep it under 1,000 characters</p>}
+            {errors.description?.type === 'required' && <p className="error">{t.enterDescription}</p>}
+            {errors.description?.type === 'maxLength' && <p className="error">{t.upTo(1000)}</p>}
+          </div>
+
+          <div className="field">
+            <label htmlFor="vf-destination-he">{t.destinationHe}</label>
+            <input
+              id="vf-destination-he"
+              {...register('destinationHe', { maxLength: 45 })}
+              type="text"
+              dir="rtl"
+              placeholder="ליסבון"
+            />
+            {errors.destinationHe && <p className="error">{t.upTo(45)}</p>}
+          </div>
+
+          <div className="field">
+            <label htmlFor="vf-description-he">{t.descriptionHe}</label>
+            <textarea
+              id="vf-description-he"
+              rows={3}
+              dir="rtl"
+              {...register('descriptionHe', { maxLength: 1000 })}
+            />
+            {errors.descriptionHe && <p className="error">{t.upTo(1000)}</p>}
           </div>
 
           <div className="field-row">
             <div className="field">
-              <label htmlFor="vf-start">Start date</label>
+              <label htmlFor="vf-start">{t.startDate}</label>
               <input
                 id="vf-start"
                 {...register('startDate', {
-                  required: 'Pick a start date',
+                  required: t.pickStart,
                   // An existing vacation can still be edited after it started
-                  validate: (start) => isEdit || start >= today() || "Start date can't be in the past",
+                  validate: (start) => isEdit || start >= today() || t.startInPast,
                 })}
                 type="date"
                 min={isEdit ? undefined : today()}
@@ -162,13 +191,13 @@ const VacationForm: React.FC = () => {
               {errors.startDate && <p className="error">{errors.startDate.message}</p>}
             </div>
             <div className="field">
-              <label htmlFor="vf-end">End date</label>
+              <label htmlFor="vf-end">{t.endDate}</label>
               <input
                 id="vf-end"
                 {...register('endDate', {
-                  required: 'Pick an end date',
+                  required: t.pickEnd,
                   validate: (end) =>
-                    !getValues('startDate') || end >= getValues('startDate') || 'End date must be after the start date',
+                    !getValues('startDate') || end >= getValues('startDate') || t.endBeforeStart,
                 })}
                 type="date"
                 min={live.startDate}
@@ -178,7 +207,7 @@ const VacationForm: React.FC = () => {
           </div>
 
           <div className="field">
-            <label htmlFor="vf-price">Price</label>
+            <label htmlFor="vf-price">{t.priceInDollars}</label>
             <div className="price-input">
               <span aria-hidden="true">$</span>
               <input
@@ -189,14 +218,14 @@ const VacationForm: React.FC = () => {
                 placeholder="1200"
               />
             </div>
-            {errors.price?.type === 'required' && <p className="error">Enter a price</p>}
+            {errors.price?.type === 'required' && <p className="error">{t.enterPrice}</p>}
             {(errors.price?.type === 'min' || errors.price?.type === 'max') && (
-              <p className="error">Price must be between $1 and $10,000</p>
+              <p className="error">{t.priceRange}</p>
             )}
           </div>
 
           <div className="field">
-            <span className="field-label">{isEdit ? 'Image (optional)' : 'Image'}</span>
+            <span className="field-label">{isEdit ? t.imageOptional : t.image}</span>
             <label
               className={`dropzone ${isDragging ? 'dropzone--active' : ''}`}
               onDragOver={(e) => {
@@ -220,31 +249,31 @@ const VacationForm: React.FC = () => {
                 <path d="M4 16l4.5-4.5a2 2 0 012.8 0L16 16m-2-2l1.5-1.5a2 2 0 012.8 0L20 14M14 8h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
               </svg>
               <span className="dropzone-title">
-                {fileName || (isEdit ? 'Drop a new photo to replace it' : 'Drop a photo here')}
+                {fileName || (isEdit ? t.dropNewPhoto : t.dropPhoto)}
               </span>
-              <span className="dropzone-hint">or click to choose · JPEG, PNG or WebP, up to 5MB</span>
+              <span className="dropzone-hint">{t.photoHint}</span>
             </label>
-            {errors.image && <p className="error">Add a photo of the destination</p>}
+            {errors.image && <p className="error">{t.addPhoto}</p>}
           </div>
 
           {serverError && <p className="form-error">{serverError}</p>}
 
           <div className="vacation-form-actions">
             <button className="btn btn-secondary" type="button" onClick={() => navigate('/home')}>
-              Cancel
+              {t.cancel}
             </button>
             <button className="btn btn-primary" type="submit" disabled={isSubmitting}>
-              {isSubmitting ? 'Saving…' : isEdit ? 'Save changes' : 'Add vacation'}
+              {isSubmitting ? t.saving : isEdit ? t.saveChanges : t.addVacation}
             </button>
           </div>
         </form>
       </div>
 
-      <aside className="vacation-form-preview" aria-label="Preview">
-        <p className="preview-label">Preview</p>
+      <aside className="vacation-form-preview" aria-label={t.preview}>
+        <p className="preview-label">{t.preview}</p>
         <TicketCard
-          destination={live.destination}
-          description={live.description}
+          name={nameOf(live)}
+          description={descriptionOf(live)}
           startDate={live.startDate}
           endDate={live.endDate}
           price={live.price}

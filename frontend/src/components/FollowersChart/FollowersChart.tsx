@@ -3,8 +3,9 @@ import { useSelector } from "react-redux";
 import { RootState, store } from "../../redux/Store";
 import { getVacationsAction } from "../../redux/VacationReducer";
 import { api, imageUrl } from "../../utils/dbURL_key";
-import { destinationName } from "../../utils/format";
-import { dateFormat, hideBrokenImage } from "../VacationCard/TicketCard";
+import { useSettings } from "../../i18n/settings";
+import { dateFormat, nameOf } from "../../utils/format";
+import { hideBrokenImage } from "../VacationCard/TicketCard";
 import "./FollowersChart.css";
 
 // Round the axis up to a clean number so the ticks are whole
@@ -15,17 +16,19 @@ const niceMax = (value: number) => {
 };
 
 const downloadCsv = (rows: { name: string; count: number }[]) => {
+  // The first character tells Excel the file is UTF-8, or Hebrew names turn into gibberish
   const csv =
     "Destination,Followers\n" +
     rows.map((r) => `"${r.name.replace(/"/g, '""')}",${r.count}`).join("\n");
   const link = document.createElement("a");
-  link.href = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
+  link.href = URL.createObjectURL(new Blob(["\uFEFF", csv], { type: "text/csv;charset=utf-8" }));
   link.download = "vacation-followers.csv";
   link.click();
   URL.revokeObjectURL(link.href);
 };
 
 export default function FollowersGraph() {
+  const { t, language } = useSettings();
   const vacations = useSelector((state: RootState) => state.vacation.vacations);
   const [view, setView] = useState<"chart" | "table">("chart");
   const [active, setActive] = useState<number | null>(null);
@@ -40,13 +43,14 @@ export default function FollowersGraph() {
       vacations
         .map((v) => ({
           id: v.id,
-          name: destinationName(v.destination),
+          name: nameOf(v),
           image: imageUrl(v.image, 96),
           dates: `${dateFormat(v.startDate)} – ${dateFormat(v.endDate)}`,
           count: v.followersCount,
         }))
         .sort((a, b) => b.count - a.count || a.name.localeCompare(b.name)),
-    [vacations]
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- the names and dates depend on the language
+    [vacations, language]
   );
 
   const total = rows.reduce((sum, r) => sum + r.count, 0);
@@ -56,7 +60,7 @@ export default function FollowersGraph() {
   const average = rows.length ? total / rows.length : 0;
   const axisMax = niceMax(top);
   const ticks = Array.from({ length: axisMax + 1 }, (_, i) => i).filter(
-    (t) => axisMax <= 10 || t % Math.ceil(axisMax / 5) === 0
+    (tick) => axisMax <= 10 || tick % Math.ceil(axisMax / 5) === 0
   );
   const pct = (n: number) => `${(n / axisMax) * 100}%`;
   const share = (n: number) => (total ? Math.round((n / total) * 100) : 0);
@@ -65,44 +69,44 @@ export default function FollowersGraph() {
     <section className="insights">
       <header className="insights-header">
         <div>
-          <h1>Followers</h1>
-          <p>How many travelers follow each vacation.</p>
+          <h1>{t.followers}</h1>
+          <p>{t.followersIntro}</p>
         </div>
         <div className="insights-actions">
-          <div className="segmented" role="group" aria-label="View">
+          <div className="segmented" role="group" aria-label={t.view}>
             <button aria-pressed={view === "chart"} onClick={() => setView("chart")}>
-              Chart
+              {t.chart}
             </button>
             <button aria-pressed={view === "table"} onClick={() => setView("table")}>
-              Table
+              {t.table}
             </button>
           </div>
           <button className="btn btn-secondary" onClick={() => downloadCsv(rows)} disabled={!rows.length}>
-            Download CSV
+            {t.downloadCsv}
           </button>
         </div>
       </header>
 
       <dl className="insights-summary">
         <div>
-          <dt>Total follows</dt>
+          <dt>{t.totalFollows}</dt>
           <dd>{total}</dd>
         </div>
         <div>
-          <dt>Vacations with followers</dt>
+          <dt>{t.withFollowers}</dt>
           <dd>
-            {followed} <span>of {rows.length}</span>
+            {followed} <span>{t.outOf(rows.length)}</span>
           </dd>
         </div>
         <div>
-          <dt>Most followed</dt>
+          <dt>{t.mostFollowed}</dt>
           {top > 0 ? (
             <dd>
-              {top} <span>{top === 1 ? "follower" : "followers"}</span>
+              {top} <span>{t.followersWord(top)}</span>
               <span className="insights-leader">
                 {leaders.length <= 3
                   ? leaders.map((l) => l.name).join(", ")
-                  : `${leaders.slice(0, 2).map((l) => l.name).join(", ")} and ${leaders.length - 2} more`}
+                  : t.andMore(leaders.slice(0, 2).map((l) => l.name), leaders.length - 2)}
               </span>
             </dd>
           ) : (
@@ -113,15 +117,15 @@ export default function FollowersGraph() {
 
       <div className="insights-panel">
         {rows.length === 0 ? (
-          <p className="insights-empty">No vacations yet. Add one to see its followers here.</p>
+          <p className="insights-empty">{t.chartEmpty}</p>
         ) : view === "table" ? (
           <table className="insights-table">
             <thead>
               <tr>
-                <th scope="col">Destination</th>
-                <th scope="col">Dates</th>
-                <th scope="col" className="num">Followers</th>
-                <th scope="col" className="num">Share</th>
+                <th scope="col">{t.destination}</th>
+                <th scope="col">{t.dates}</th>
+                <th scope="col" className="num">{t.followers}</th>
+                <th scope="col" className="num">{t.share}</th>
               </tr>
             </thead>
             <tbody>
@@ -136,9 +140,9 @@ export default function FollowersGraph() {
             </tbody>
           </table>
         ) : (
-          <div className="bars" style={{ ["--avg-ratio" as any]: average / axisMax }}>
+          <div className="bars" dir="ltr" style={{ ["--avg-ratio" as any]: average / axisMax }}>
             <div className="bars-avg" aria-hidden="true">
-              <span>Average {average.toFixed(1)}</span>
+              <span>{t.average(average.toFixed(1))}</span>
             </div>
 
             <ul className="bars-list">
@@ -147,7 +151,7 @@ export default function FollowersGraph() {
                   key={r.id}
                   className={`bars-row ${active === r.id ? "is-active" : ""}`}
                   tabIndex={0}
-                  aria-label={`${r.name}: ${r.count} followers, ${share(r.count)}% of all follows`}
+                  aria-label={t.barLabel(r.name, r.count, share(r.count))}
                   onPointerEnter={() => setActive(r.id)}
                   onPointerLeave={() => setActive(null)}
                   onFocus={() => setActive(r.id)}
@@ -164,7 +168,7 @@ export default function FollowersGraph() {
                         style={{ width: pct(r.count), animationDelay: `${i * 40}ms` }}
                       />
                     ) : (
-                      <span className="bars-zero">No followers yet</span>
+                      <span className="bars-zero">{t.noFollowers}</span>
                     )}
                     {/* Only the leaders get a number; the axis carries the rest */}
                     {r.count === top && top > 0 && (
@@ -176,7 +180,7 @@ export default function FollowersGraph() {
                       <div className="bars-tooltip" role="tooltip" style={{ left: `min(${pct(r.count)}, 70%)` }}>
                         <strong>{r.name}</strong>
                         <span>
-                          {r.count} {r.count === 1 ? "follower" : "followers"} · {share(r.count)}% of all
+                          {t.barDetails(r.count, share(r.count))}
                         </span>
                         <span className="bars-tooltip-dates">{r.dates}</span>
                       </div>
@@ -187,9 +191,9 @@ export default function FollowersGraph() {
             </ul>
 
             <div className="bars-axis" aria-hidden="true">
-              {ticks.map((t) => (
-                <span key={t} style={{ left: pct(t) }}>
-                  {t}
+              {ticks.map((tick) => (
+                <span key={tick} style={{ left: pct(tick) }}>
+                  {tick}
                 </span>
               ))}
             </div>

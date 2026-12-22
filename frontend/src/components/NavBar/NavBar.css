@@ -26,8 +26,14 @@
   cursor: pointer;
 }
 
+.nav-toggles {
+  display: flex;
+  margin-inline-start: auto;
+}
+
 .nav-links {
   display: flex;
+  align-items: center;
   gap: 24px;
   flex: 1;
 }
@@ -73,7 +79,7 @@
     flex-wrap: wrap;
   }
   .nav-user {
-    margin-left: auto;
+    margin-inline-start: auto;
   }
   .nav-user span {
     display: none;

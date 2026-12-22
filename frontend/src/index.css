@@ -2,6 +2,11 @@
 @import "@fontsource/figtree/400.css";
 @import "@fontsource/figtree/500.css";
 @import "@fontsource/figtree/600.css";
+/* The two fonts above have no Hebrew letters; these do */
+@import "@fontsource/frank-ruhl-libre/hebrew-500.css";
+@import "@fontsource/assistant/hebrew-400.css";
+@import "@fontsource/assistant/hebrew-500.css";
+@import "@fontsource/assistant/hebrew-600.css";
 
 :root {
   /* Palette: the sunny yellow and blue from the original site, made calmer */
@@ -16,8 +21,8 @@
   --sun-soft: #fdf3d3;
   --heart: #e5484d;      /* follow / delete */
 
-  --font-display: "Young Serif", Georgia, serif;
-  --font-body: "Figtree", system-ui, sans-serif;
+  --font-display: "Young Serif", "Frank Ruhl Libre", Georgia, serif;
+  --font-body: "Figtree", "Assistant", system-ui, sans-serif;
 
   --radius-lg: 10px;
   --radius-sm: 8px;
@@ -142,6 +147,12 @@ a {
 
 .field input[type="file"] {
   padding: 10px 14px;
+}
+
+/* An address and a password are typed left to right in Hebrew too */
+[dir="rtl"] .field input:is([type="email"], [type="password"]) {
+  direction: ltr;
+  text-align: right;
 }
 
 .field input:focus {

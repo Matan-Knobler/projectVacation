@@ -41,6 +41,8 @@ describeWithDb("with a real database", () => {
 
   beforeAll(async () => {
     await tableLogic.createTables();
+    jest.spyOn(console, "log").mockImplementation(() => {});
+    await runMigrations(); // adds the Hebrew columns
     await ensureAdmin(admin.email, admin.password);
   });
 
@@ -57,7 +59,7 @@ describeWithDb("with a real database", () => {
 
   it("lets the same destination come back on another date only", async () => {
     const token = await login(admin);
-    expect((await addTrip(token)).status).toBe(201);
+    expect((await addTrip(token, { destinationHe: " ליסבון ", descriptionHe: "" })).status).toBe(201);
     expect((await addTrip(token)).status).toBe(409);
     expect((await addTrip(token, { startDate: "2099-06-01", endDate: "2099-06-08" })).status).toBe(201);
   });
@@ -68,6 +70,7 @@ describeWithDb("with a real database", () => {
     const mine = list.body.filter((v: any) => v.destination === trip.destination);
     expect(mine).toHaveLength(2);
     expect(mine[0]).toMatchObject({ startDate: "2099-03-01", price: 900, followersCount: 0, isFollowing: false });
+    expect(mine[0]).toMatchObject({ destinationHe: "ליסבון", descriptionHe: null });
 
     const follow = await request(app).post(`/follows/${mine[0].id}`).set("Authorization", `Bearer ${userToken}`);
     expect(follow.body).toMatchObject({ isFollowing: true, followersCount: 1 });
@@ -87,7 +90,6 @@ describeWithDb("with a real database", () => {
   });
 
   it("moves old emails to lowercase once, and leaves double accounts alone", async () => {
-    jest.spyOn(console, "log").mockImplementation(() => {});
     const add = (email: string) =>
       dal_mysql.execute("INSERT INTO users (firstName, lastName, email, password) VALUES ('a', 'b', ?, 'x')", [email]);
     await add(`Old-${run}@Site.dev`);

@@ -5,6 +5,7 @@ import { getVacationsAction } from '../../redux/VacationReducer';
 import { api } from '../../utils/dbURL_key';
 import VacationCard from '../VacationCard/VacationCard';
 import { Vacation } from '../../models/Vacation';
+import { useSettings } from '../../i18n/settings';
 import { today } from '../../utils/format';
 import './VacationList.css';
 
@@ -14,23 +15,24 @@ interface Filters {
   notStarted: boolean;
 }
 
-const FILTERS: { key: keyof Filters; label: string }[] = [
-  { key: 'favorites', label: 'Following' },
-  { key: 'inProgress', label: 'Happening now' },
-  { key: 'notStarted', label: 'Upcoming' },
+const FILTERS: { key: keyof Filters; label: 'following' | 'happeningNow' | 'upcoming' }[] = [
+  { key: 'favorites', label: 'following' },
+  { key: 'inProgress', label: 'happeningNow' },
+  { key: 'notStarted', label: 'upcoming' },
 ];
 
 const SORTS = {
-  date: { label: 'Soonest first', compare: (a: Vacation, b: Vacation) => a.startDate.localeCompare(b.startDate) },
-  priceLow: { label: 'Price: low to high', compare: (a: Vacation, b: Vacation) => a.price - b.price },
-  priceHigh: { label: 'Price: high to low', compare: (a: Vacation, b: Vacation) => b.price - a.price },
-  popular: { label: 'Most followed', compare: (a: Vacation, b: Vacation) => b.followersCount - a.followersCount },
+  date: (a: Vacation, b: Vacation) => a.startDate.localeCompare(b.startDate),
+  priceLow: (a: Vacation, b: Vacation) => a.price - b.price,
+  priceHigh: (a: Vacation, b: Vacation) => b.price - a.price,
+  popular: (a: Vacation, b: Vacation) => b.followersCount - a.followersCount,
 };
 type SortKey = keyof typeof SORTS;
 
 const ITEMS_PER_PAGE = 12;
 
 const VacationList = () => {
+  const { t } = useSettings();
   const vacations = useSelector((state: RootState) => state.vacation.vacations);
   const isAdmin = useSelector((state: RootState) => state.auth.user?.level === 1);
   const token = useSelector((state: RootState) => state.auth.token);
@@ -44,7 +46,7 @@ const VacationList = () => {
   const [sort, setSort] = useState<SortKey>('date');
   const [currentPage, setCurrentPage] = useState(1);
   const [loading, setLoading] = useState(true);
-  const [loadError, setLoadError] = useState('');
+  const [loadFailed, setLoadFailed] = useState(false);
 
   // Load the vacations, and again whenever someone logs in or out. Each one
   // carries its follower count and whether this user follows it (a guest
@@ -54,9 +56,9 @@ const VacationList = () => {
       .get('/vacations')
       .then((response) => {
         store.dispatch(getVacationsAction(response.data));
-        setLoadError(''); // an expired login fails once, then loads as a guest
+        setLoadFailed(false); // an expired login fails once, then loads as a guest
       })
-      .catch(() => setLoadError('Could not load vacations. Check that the server is running.'))
+      .catch(() => setLoadFailed(true))
       .finally(() => setLoading(false));
   }, [token]);
 
@@ -70,7 +72,8 @@ const VacationList = () => {
     const matches = vacations.filter((vacation) => {
       // Travelers have no use for a vacation that is over; the admin still manages it
       if (!isAdmin && hasEnded(vacation)) return false;
-      if (query && !vacation.destination.toLowerCase().includes(query)) return false;
+      const names = `${vacation.destination} ${vacation.destinationHe ?? ''}`.toLowerCase();
+      if (query && !names.includes(query)) return false;
       if (!anyFilter) return true;
       const start = vacation.startDate.slice(0, 10);
       const end = vacation.endDate.slice(0, 10);
@@ -80,7 +83,7 @@ const VacationList = () => {
         (filters.notStarted && start > now)
       );
     });
-    const sorted = [...matches].sort(SORTS[sort].compare);
+    const sorted = [...matches].sort(SORTS[sort]);
     // For the admin, vacations that are over go to the end
     return [...sorted.filter((v) => !hasEnded(v)), ...sorted.filter(hasEnded)];
   }, [vacations, filters, search, sort, isAdmin]);
@@ -112,17 +115,17 @@ const VacationList = () => {
         </div>
       );
     }
-    if (loadError) {
-      return <p className="vacations-empty">{loadError}</p>;
+    if (loadFailed) {
+      return <p className="vacations-empty">{t.loadFailed}</p>;
     }
     if (currentItems.length === 0) {
       return (
         <p className="vacations-empty">
           {vacations.length === 0
-            ? 'No vacations yet.'
+            ? t.noVacations
             : search
-            ? `No vacations match “${search}”. Try another destination.`
-            : 'No vacations match these filters. Turn a filter off to see more.'}
+            ? t.noMatch(search)
+            : t.noMatchFilters}
         </p>
       );
     }
@@ -139,11 +142,10 @@ const VacationList = () => {
     <section className="vacations">
       <header className="vacations-header">
         <div>
-          <h1>Vacations</h1>
+          <h1>{t.vacations}</h1>
           {!loading && (
             <p className="vacations-count">
-              {filteredVacations.length}{' '}
-              {filteredVacations.length === 1 ? 'vacation' : 'vacations'}, each with the days off work it costs
+              {t.listCount(filteredVacations.length)}
             </p>
           )}
         </div>
@@ -157,8 +159,8 @@ const VacationList = () => {
           </svg>
           <input
             type="search"
-            placeholder="Search destinations"
-            aria-label="Search destinations"
+            placeholder={t.searchPlaceholder}
+            aria-label={t.searchPlaceholder}
             value={search}
             onChange={(e) => {
               setSearch(e.target.value);
@@ -167,7 +169,7 @@ const VacationList = () => {
           />
         </div>
         {!isAdmin && (
-          <div className="filters" role="group" aria-label="Filter vacations">
+          <div className="filters" role="group" aria-label={t.filterLabel}>
             {/* A guest follows nothing, so the Following filter would always be empty */}
             {FILTERS.filter((filter) => token || filter.key !== 'favorites').map((filter) => (
               <button
@@ -176,17 +178,17 @@ const VacationList = () => {
                 aria-pressed={filters[filter.key]}
                 onClick={() => toggleFilter(filter.key)}
               >
-                {filter.label}
+                {t[filter.label]}
               </button>
             ))}
           </div>
         )}
         <label className="sort">
-          <span>Sort</span>
+          <span>{t.sort}</span>
           <select value={sort} onChange={(e) => setSort(e.target.value as SortKey)}>
-            {Object.entries(SORTS).map(([key, option]) => (
+            {(Object.keys(SORTS) as SortKey[]).map((key) => (
               <option key={key} value={key}>
-                {option.label}
+                {t.sorts[key]}
               </option>
             ))}
           </select>
@@ -196,13 +198,13 @@ const VacationList = () => {
       {renderContent()}
 
       {totalPages > 1 && (
-        <nav className="pagination" aria-label="Pages">
+        <nav className="pagination" aria-label={t.pages}>
           <button
             className="btn btn-secondary"
             onClick={() => goToPage(page - 1)}
             disabled={page === 1}
           >
-            Previous
+            {t.previous}
           </button>
           {Array.from({ length: totalPages }, (_, index) => (
             <button
@@ -219,7 +221,7 @@ const VacationList = () => {
             onClick={() => goToPage(page + 1)}
             disabled={page === totalPages}
           >
-            Next
+            {t.next}
           </button>
         </nav>
       )}

@@ -3,11 +3,13 @@ import dal_mysql from "../utils/dal_mysql";
 
 export const addVacation = async (newVacation: Vacation) => {
   const sql = `INSERT INTO vacations
-      (destination, description, image, startDate, endDate, price)
-      VALUES (?, ?, ?, ?, ?, ?)`;
+      (destination, description, destinationHe, descriptionHe, image, startDate, endDate, price)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?)`;
   return await dal_mysql.execute(sql, [
     newVacation.destination,
     newVacation.description,
+    newVacation.destinationHe ?? null,
+    newVacation.descriptionHe ?? null,
     newVacation.image,
     newVacation.startDate,
     newVacation.endDate,
@@ -17,11 +19,13 @@ export const addVacation = async (newVacation: Vacation) => {
 
 export const updateVacation = async (id: number, vacation: Vacation) => {
   const sql = `UPDATE vacations
-      SET destination = ?, description = ?, image = ?, startDate = ?, endDate = ?, price = ?
+      SET destination = ?, description = ?, destinationHe = ?, descriptionHe = ?, image = ?, startDate = ?, endDate = ?, price = ?
       WHERE id = ?`;
   await dal_mysql.execute(sql, [
     vacation.destination,
     vacation.description,
+    vacation.destinationHe ?? null,
+    vacation.descriptionHe ?? null,
     vacation.image,
     vacation.startDate,
     vacation.endDate,

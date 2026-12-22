@@ -1,6 +1,7 @@
 import "@testing-library/jest-dom";
 import { fireEvent, render, screen } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
+import { changeSettings } from "../../i18n/settings";
 import Planner from "./Planner";
 
 const open = (address = "/") =>
@@ -11,6 +12,7 @@ const open = (address = "/") =>
   );
 
 beforeEach(() => {
+  changeSettings({ language: "en", currency: "USD" });
   jest.useFakeTimers().setSystemTime(new Date("2026-12-22T10:00:00Z"));
   window.scrollTo = jest.fn();
 });
@@ -50,4 +52,14 @@ it("shows another break when it is chosen", () => {
   open();
   fireEvent.click(screen.getByRole("button", { name: /Independence Day/ }));
   expect(screen.getByText(/, around Independence Day/)).toBeInTheDocument();
+});
+
+it("answers in Hebrew too", () => {
+  changeSettings({ language: "he" });
+  open();
+  expect(screen.getByRole("heading", { name: "4 ימי חופש נותנים לך 10 ימים ברצף" })).toBeInTheDocument();
+  expect(screen.getByText(/22 באפריל 2027 – 1 במאי 2027, סביב פסח/)).toBeInTheDocument();
+  // The search itself is by the English name
+  const query = new URL(screen.getByRole("link", { name: "רומא" }).getAttribute("href")!).searchParams.get("q");
+  expect(query).toMatch(/^Flights to Rome/);
 });

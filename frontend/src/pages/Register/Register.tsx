@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useForm, SubmitHandler } from "react-hook-form";
 import { NavLink, useNavigate } from "react-router-dom";
 import { api, errorMessage } from "../../utils/dbURL_key";
+import { useSettings } from "../../i18n/settings";
 import AuthLayout from "../../components/AuthLayout/AuthLayout";
 import { store } from "../../redux/Store";
 import { setLoginAction } from "../../redux/AuthReducer";
@@ -14,6 +15,7 @@ type FormData = {
 };
 
 const Register = () => {
+  const { t } = useSettings();
   const {
     register,
     handleSubmit,
@@ -34,21 +36,21 @@ const Register = () => {
       store.dispatch(setLoginAction(response.data.user, response.data.token));
       navigate("/home");
     } catch (error) {
-      setServerError(errorMessage(error, "Registration failed"));
+      setServerError(errorMessage(error, t.registerFailed));
     }
   };
 
   return (
-    <AuthLayout title="Create an account" subtitle="Sign up to follow vacations and find them again later.">
+    <AuthLayout title={t.titleRegister} subtitle={t.registerSubtitle}>
       <form onSubmit={handleSubmit(submit)} noValidate>
         <div className="field-row">
           <div className="field">
-            <label htmlFor="reg-first">First name</label>
+            <label htmlFor="reg-first">{t.firstName}</label>
             <input
               id="reg-first"
               {...register("firstName", {
-                required: "Enter your first name",
-                minLength: { value: 2, message: "At least 2 characters" },
+                required: t.enterFirstName,
+                minLength: { value: 2, message: t.nameTooShort },
               })}
               type="text"
               autoComplete="given-name"
@@ -56,12 +58,12 @@ const Register = () => {
             {errors.firstName && <p className="error">{errors.firstName.message}</p>}
           </div>
           <div className="field">
-            <label htmlFor="reg-last">Last name</label>
+            <label htmlFor="reg-last">{t.lastName}</label>
             <input
               id="reg-last"
               {...register("lastName", {
-                required: "Enter your last name",
-                minLength: { value: 2, message: "At least 2 characters" },
+                required: t.enterLastName,
+                minLength: { value: 2, message: t.nameTooShort },
               })}
               type="text"
               autoComplete="family-name"
@@ -70,14 +72,14 @@ const Register = () => {
           </div>
         </div>
         <div className="field">
-          <label htmlFor="reg-email">Email</label>
+          <label htmlFor="reg-email">{t.email}</label>
           <input
             id="reg-email"
             {...register("email", {
-              required: "Enter your email",
+              required: t.enterEmail,
               pattern: {
                 value: /^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$/,
-                message: "Enter a valid email, like name@example.com",
+                message: t.invalidEmail,
               },
             })}
             type="email"
@@ -86,12 +88,12 @@ const Register = () => {
           {errors.email && <p className="error">{errors.email.message}</p>}
         </div>
         <div className="field">
-          <label htmlFor="reg-password">Password</label>
+          <label htmlFor="reg-password">{t.password}</label>
           <input
             id="reg-password"
             {...register("password", {
-              required: "Choose a password",
-              minLength: { value: 8, message: "At least 8 characters" },
+              required: t.choosePassword,
+              minLength: { value: 8, message: t.passwordTooShort },
             })}
             type="password"
             autoComplete="new-password"
@@ -100,11 +102,11 @@ const Register = () => {
         </div>
         {serverError && <p className="form-error">{serverError}</p>}
         <button type="submit" className="btn btn-primary" disabled={isSubmitting}>
-          {isSubmitting ? "Creating account…" : "Create account"}
+          {isSubmitting ? t.creatingAccount : t.createAccountButton}
         </button>
       </form>
       <p className="auth-switch">
-        Already have an account? <NavLink to="/login">Log in</NavLink>
+        {t.haveAccount} <NavLink to="/login">{t.logIn}</NavLink>
       </p>
     </AuthLayout>
   );

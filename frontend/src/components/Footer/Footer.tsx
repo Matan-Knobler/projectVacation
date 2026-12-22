@@ -1,14 +1,20 @@
+import { SHEKELS_PER_DOLLAR, useSettings } from "../../i18n/settings";
 import "./Footer.css";
 
-const Footer = () => (
-  <footer className="footer">
-    <div className="footer-inner">
-      <p>A portfolio project. The vacations and their prices are samples; the holidays and flight searches are real.</p>
-      <a href="https://github.com/Matan-Knobler/projectVacation" target="_blank" rel="noreferrer">
-        Source code on GitHub
-      </a>
-    </div>
-  </footer>
-);
+const Footer = () => {
+  const { t, currency } = useSettings();
+  return (
+    <footer className="footer">
+      <div className="footer-inner">
+        <p>
+          {t.footer} {currency === "ILS" && t.rateNote(SHEKELS_PER_DOLLAR)}
+        </p>
+        <a href="https://github.com/Matan-Knobler/projectVacation" target="_blank" rel="noreferrer">
+          {t.sourceCode}
+        </a>
+      </div>
+    </footer>
+  );
+};
 
 export default Footer;

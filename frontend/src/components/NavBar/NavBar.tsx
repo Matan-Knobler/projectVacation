@@ -2,21 +2,24 @@ import { useSelector } from "react-redux";
 import { useLocation, useNavigate } from "react-router-dom";
 import { RootState, store } from "../../redux/Store";
 import { setLogoutAction } from "../../redux/AuthReducer";
+import { useSettings } from "../../i18n/settings";
+import { CurrencyToggle, LanguageToggle } from "../Toggles/Toggles";
 import "./NavBar.css";
 
 const NavBar = () => {
+  const { t } = useSettings();
   const user = useSelector((state: RootState) => state.auth.user);
   const navigate = useNavigate();
   const location = useLocation();
   const isAdmin = user?.level === 1;
 
   const pages = [
-    { name: "Planner", path: "/" },
-    { name: "Vacations", path: "/home" },
+    { name: t.planner, path: "/" },
+    { name: t.vacations, path: "/home" },
     ...(isAdmin
       ? [
-          { name: "Add vacation", path: "/addVacation" },
-          { name: "Followers", path: "/followersChart" },
+          { name: t.addVacation, path: "/addVacation" },
+          { name: t.followers, path: "/followersChart" },
         ]
       : []),
   ];
@@ -43,6 +46,10 @@ const NavBar = () => {
               {page.name}
             </button>
           ))}
+          <div className="nav-toggles">
+            <CurrencyToggle />
+            <LanguageToggle />
+          </div>
         </div>
         {user ? (
           <div className="nav-user">
@@ -50,16 +57,16 @@ const NavBar = () => {
               {user.firstName} {user.lastName}
             </span>
             <button className="btn btn-secondary" onClick={handleLogout}>
-              Log out
+              {t.logOut}
             </button>
           </div>
         ) : (
           <div className="nav-user">
             <button className="btn btn-secondary" onClick={() => navigate("/login")}>
-              Log in
+              {t.logIn}
             </button>
             <button className="btn btn-primary" onClick={() => navigate("/register")}>
-              Sign up
+              {t.signUp}
             </button>
           </div>
         )}

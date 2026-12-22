@@ -1,10 +1,11 @@
 import React, { ReactNode } from 'react';
-import { destinationName, today } from '../../utils/format';
+import { useSettings } from '../../i18n/settings';
+import { dateFormat, formatPrice, today } from '../../utils/format';
 import { daysOffNeeded } from '../../utils/daysOff';
 import './VacationCard.css';
 
 type TicketCardProps = {
-  destination: string;
+  name: string; // in the visitor's language, like the description
   description: string;
   startDate: string; // "YYYY-MM-DD" (or an ISO date)
   endDate: string;
@@ -13,16 +14,6 @@ type TicketCardProps = {
   actions?: ReactNode; // what goes next to the price: follow button or admin buttons
   onOpen?: () => void; // open the full details
   isFirst?: boolean; // near the top of the page, so its photo should load right away
-};
-
-// "2027-07-31" -> "31 Jul 2027"
-export const dateFormat = (date: string) => {
-  const [year, month, day] = date.slice(0, 10).split('-').map(Number);
-  return new Date(year, month - 1, day).toLocaleDateString('en-GB', {
-    day: 'numeric',
-    month: 'short',
-    year: 'numeric',
-  });
 };
 
 export const nightsBetween = (start: string, end: string) => {
@@ -35,18 +26,12 @@ export const hideBrokenImage = (e: React.SyntheticEvent<HTMLImageElement>) => {
   e.currentTarget.style.visibility = 'hidden';
 };
 
-// "Costs 5 days off work", or a happier line when it falls on free days only
-export const daysOffText = (start: string, end: string) => {
-  const count = daysOffNeeded(start.slice(0, 10), end.slice(0, 10));
-  return count === 0 ? 'No days off work needed' : `Costs ${count} ${count === 1 ? 'day' : 'days'} off work`;
-};
-
 const isDate = (value: string) => /^\d{4}-\d{2}-\d{2}/.test(value || '');
 
 // The look of a vacation, like a ticket: photo, destination, dates, tear line, price.
 // Used by the vacation list and by the live preview in the vacation form.
 const TicketCard = ({
-  destination,
+  name,
   description,
   startDate,
   endDate,
@@ -56,10 +41,10 @@ const TicketCard = ({
   onOpen,
   isFirst = false,
 }: TicketCardProps) => {
+  const { t } = useSettings();
   const hasDates = isDate(startDate) && isDate(endDate);
   const nights = hasDates ? nightsBetween(startDate, endDate) : 0;
-  const ended = hasDates && endDate.slice(0, 10) < today();
-  const name = destinationName(destination || '');
+  const isOver = hasDates && endDate.slice(0, 10) < today();
 
   return (
     <article className="vacationCard">
@@ -67,7 +52,7 @@ const TicketCard = ({
         {imageSrc ? (
           <img alt={name} src={imageSrc} loading={isFirst ? 'eager' : 'lazy'} onError={hideBrokenImage} />
         ) : (
-          <span className="vacation_no_image">The photo shows here</span>
+          <span className="vacation_no_image">{t.photoHere}</span>
         )}
       </div>
 
@@ -78,7 +63,7 @@ const TicketCard = ({
               {name}
             </button>
           ) : (
-            name || 'Destination'
+            name || t.destination
           )}
         </h2>
         <p className="vacation_date">
@@ -87,22 +72,22 @@ const TicketCard = ({
               {dateFormat(startDate)} – {dateFormat(endDate)}
               {nights > 0 && (
                 <span className="vacation_nights">
-                  {nights} {nights === 1 ? 'night' : 'nights'}
+                  {t.nights(nights)}
                 </span>
               )}
-              {ended && <span className="vacation_ended">Ended</span>}
+              {isOver && <span className="vacation_ended">{t.ended}</span>}
             </>
           ) : (
-            'Dates'
+            t.dates
           )}
         </p>
-        {hasDates && !ended && endDate >= startDate && (
-          <p className="vacation_daysoff">{daysOffText(startDate, endDate)}</p>
+        {hasDates && !isOver && endDate >= startDate && (
+          <p className="vacation_daysoff">{t.costsDaysOff(daysOffNeeded(startDate.slice(0, 10), endDate.slice(0, 10)))}</p>
         )}
-        <p className="vacation_description">{description || 'Description'}</p>
+        <p className="vacation_description">{description || t.description}</p>
         {onOpen && (
-          <button className="vacation_more" onClick={onOpen} aria-label={`Read more about ${name}`}>
-            Read more
+          <button className="vacation_more" onClick={onOpen} aria-label={t.readMoreAbout(name)}>
+            {t.readMore}
           </button>
         )}
       </div>
@@ -112,7 +97,7 @@ const TicketCard = ({
 
       <div className="vacation_stub">
         <div className="vacation_price">
-          {price ? `$${Number(price).toLocaleString('en-US')}` : 'Price'}
+          {price ? formatPrice(Number(price)) : t.price}
         </div>
         {actions}
       </div>

@@ -7,15 +7,38 @@ import dal_mysql from "../utils/dal_mysql";
 // table. If one fails the server doesn't start, and the version that was running
 // before stays up. Each one must be safe to run twice, in case two servers start together.
 
-const updateSampleDescriptions = async () => {
-  const file = path.resolve(process.cwd(), "../DataBase/update_descriptions.sql");
-  const updates = fs.readFileSync(file, "utf8").split("\n").filter((line) => line.startsWith("UPDATE"));
+// Runs the UPDATE lines of a file in DataBase/ and returns how many rows changed
+const runUpdates = async (file: string) => {
+  const updates = fs
+    .readFileSync(path.resolve(process.cwd(), "../DataBase", file), "utf8")
+    .split("\n")
+    .filter((line) => line.startsWith("UPDATE"));
   let changed = 0;
   for (const update of updates) {
     const result = await dal_mysql.execute(update.trim().replace(/;$/, ""));
     changed += Number(result.affectedRows);
   }
-  return `${changed} descriptions replaced`;
+  return changed;
+};
+
+const updateSampleDescriptions = async () =>
+  `${await runUpdates("update_descriptions.sql")} descriptions replaced`;
+
+// The site is in Hebrew and English, so a vacation can have a Hebrew name and
+// description. They are optional: without them the English ones are shown.
+const addHebrewTexts = async () => {
+  const rows: { name: string }[] = await dal_mysql.execute(
+    `SELECT COLUMN_NAME AS name FROM information_schema.COLUMNS
+      WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'vacations'`
+  );
+  const columns = rows.map((row) => row.name);
+  if (!columns.includes("destinationHe")) {
+    await dal_mysql.execute("ALTER TABLE vacations ADD COLUMN destinationHe VARCHAR(45) NULL");
+  }
+  if (!columns.includes("descriptionHe")) {
+    await dal_mysql.execute("ALTER TABLE vacations ADD COLUMN descriptionHe VARCHAR(1000) NULL");
+  }
+  return `${await runUpdates("hebrew_vacations.sql")} vacations got a Hebrew text`;
 };
 
 // Emails used to be saved the way they were typed. Now every lookup is in lowercase.
@@ -43,6 +66,7 @@ const lowercaseEmails = async () => {
 const MIGRATIONS: { name: string; run: () => Promise<string> }[] = [
   { name: "2026-12-22-sample-descriptions", run: updateSampleDescriptions },
   { name: "2026-12-22-lowercase-emails", run: lowercaseEmails },
+  { name: "2026-12-22-hebrew-texts", run: addHebrewTexts },
 ];
 
 export const runMigrations = async () => {

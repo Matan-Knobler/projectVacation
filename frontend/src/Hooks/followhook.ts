@@ -1,6 +1,8 @@
 import { setFollowAction } from "../redux/VacationReducer";
 import { store } from "../redux/Store";
 import { api } from "../utils/dbURL_key";
+import { strings } from "../i18n/settings";
+import { toast } from "../utils/toast";
 
 // Follow / unfollow a vacation. The server takes the user from the login token
 // and answers with the new follow state, which goes straight into the store.
@@ -13,7 +15,7 @@ export const FollowVacation = () => {
       const { isFollowing, followersCount } = response.data;
       store.dispatch(setFollowAction(vacationId, isFollowing, followersCount));
     } catch (err) {
-      console.log(err);
+      toast(strings().followFailed, "error");
     }
   };
 

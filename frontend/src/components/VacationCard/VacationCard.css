@@ -202,7 +202,7 @@
   color: inherit;
   font: inherit;
   letter-spacing: inherit;
-  text-align: left;
+  text-align: start;
   cursor: pointer;
 }
 
@@ -242,7 +242,7 @@
 .details-close {
   position: absolute;
   top: 12px;
-  right: 12px;
+  inset-inline-end: 12px;
   display: grid;
   place-items: center;
   width: 36px;

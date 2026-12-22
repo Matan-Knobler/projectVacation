@@ -1,3 +1,5 @@
+import { getSettings } from "../i18n/settings";
+
 // The sample vacations are named after countries as well as cities. For a country,
 // search flights to its main airport city.
 const AIRPORTS: Record<string, string> = {
@@ -14,5 +16,6 @@ const AIRPORTS: Record<string, string> = {
 export const flightsUrl = (destination: string, start: string, end: string) => {
   const place = AIRPORTS[destination.trim().toLowerCase()] ?? destination.trim();
   const query = `Flights to ${place} from TLV on ${start.slice(0, 10)} through ${end.slice(0, 10)}`;
-  return `https://www.google.com/travel/flights?q=${encodeURIComponent(query)}`;
+  const { language, currency } = getSettings();
+  return `https://www.google.com/travel/flights?q=${encodeURIComponent(query)}&curr=${currency}&hl=${language}`;
 };

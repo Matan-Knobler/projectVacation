@@ -7,6 +7,7 @@ A fullstack web app that turns a few days off into the longest possible break ar
 ## Features
 
 - Days-off planner: choose how many days off you have and get the longest breaks of the coming year, each with a Google Flights search from Tel Aviv. It runs in the browser, using its built-in Hebrew calendar, and the holidays are tested against [Hebcal](https://www.hebcal.com) for 2026–2045
+- Hebrew (right to left) and English, and prices in shekels or dollars
 - Every vacation shows how many days off work it costs; vacations that are over are hidden from travelers
 - User registration and login with JWT authentication and bcrypt password hashing
 - Anyone can browse the vacations without an account; liking one asks the visitor to log in or sign up

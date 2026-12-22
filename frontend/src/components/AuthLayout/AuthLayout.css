@@ -50,9 +50,14 @@
   width: min(380px, 100%);
 }
 
-.auth-back {
-  display: inline-block;
+.auth-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
   margin-bottom: 20px;
+}
+
+.auth-back {
   padding: 8px 0;
   text-decoration: none;
 }
