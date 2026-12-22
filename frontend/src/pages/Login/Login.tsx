@@ -11,6 +11,10 @@ type FormData = {
   password: string;
 };
 
+// The traveler account from the sample data, also listed in the README.
+// It has no admin rights.
+const DEMO = { email: "demo@vacations.dev", password: "demo1234" };
+
 const Login: React.FC = () => {
   const {
     register,
@@ -20,6 +24,7 @@ const Login: React.FC = () => {
 
   const navigate = useNavigate();
   const [serverError, setServerError] = useState("");
+  const [isDemoLoading, setIsDemoLoading] = useState(false);
 
   const login: SubmitHandler<FormData> = async (data) => {
     setServerError("");
@@ -34,8 +39,14 @@ const Login: React.FC = () => {
     }
   };
 
+  const loginAsDemo = async () => {
+    setIsDemoLoading(true);
+    await login(DEMO);
+    setIsDemoLoading(false);
+  };
+
   return (
-    <AuthLayout title="Log in" subtitle="Welcome back. Log in to see the vacations.">
+    <AuthLayout title="Log in" subtitle="Welcome back. Log in to follow vacations.">
       <form onSubmit={handleSubmit(login)} noValidate>
         <div className="field">
           <label htmlFor="login-email">Email</label>
@@ -70,10 +81,13 @@ const Login: React.FC = () => {
           {errors.password && <p className="error">{errors.password.message}</p>}
         </div>
         {serverError && <p className="form-error">{serverError}</p>}
-        <button type="submit" className="btn btn-primary" disabled={isSubmitting}>
+        <button type="submit" className="btn btn-primary" disabled={isSubmitting || isDemoLoading}>
           {isSubmitting ? "Logging in…" : "Log in"}
         </button>
       </form>
+      <button className="btn btn-secondary auth-demo" onClick={loginAsDemo} disabled={isSubmitting || isDemoLoading}>
+        {isDemoLoading ? "Logging in…" : "Try the demo account"}
+      </button>
       <p className="auth-switch">
         New here? <NavLink to="/register">Create an account</NavLink>
       </p>

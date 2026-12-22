@@ -156,7 +156,7 @@
 
 @media (max-width: 900px) {
   .vacation-form-page {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
   .vacation-form-preview {
     position: static;
@@ -177,4 +177,10 @@
   .vacation-form-preview {
     padding: 0 24px;
   }
+}
+
+/* Before a photo is chosen */
+.vacation_no_image {
+  color: var(--ink-soft);
+  font-size: 14px;
 }

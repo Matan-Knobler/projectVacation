@@ -309,10 +309,16 @@
     padding: 20px 16px 16px;
   }
   .bars {
-    --label: 110px;
+    --label: 128px;
+  }
+  .bars-label {
+    gap: 8px;
+    padding-right: 10px;
+    font-size: 15px;
   }
   .bars-label img {
-    display: none;
+    width: 26px;
+    height: 26px;
   }
   .insights-table td:nth-child(2),
   .insights-table th:nth-child(2) {

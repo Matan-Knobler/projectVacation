@@ -1,5 +1,6 @@
 import { ReactNode } from "react";
-import loginBackground from "../../assets/login-bg.jpg";
+import { Link } from "react-router-dom";
+import loginBackground from "../../assets/login-bg.webp";
 import "./AuthLayout.css";
 
 type AuthLayoutProps = {
@@ -18,10 +19,13 @@ const AuthLayout = ({ title, subtitle, children }: AuthLayoutProps) => (
       aria-label="The Great Wall of China"
     >
       <p className="auth-brand">Vacations</p>
-      <p className="auth-tagline">Find a trip, follow it, and see when it starts.</p>
+      <p className="auth-tagline">Turn a few days off into a long trip.</p>
     </div>
     <div className="auth-panel">
       <div className="auth-form">
+        <Link className="auth-back" to="/home">
+          <span aria-hidden="true">←</span> Back to the vacations
+        </Link>
         <h1>{title}</h1>
         <p className="auth-subtitle">{subtitle}</p>
         {children}

@@ -11,11 +11,12 @@ const NavBar = () => {
   const isAdmin = user?.level === 1;
 
   const pages = [
+    { name: "Planner", path: "/" },
     { name: "Vacations", path: "/home" },
     ...(isAdmin
       ? [
           { name: "Add vacation", path: "/addVacation" },
-          { name: "Followers chart", path: "/followersChart" },
+          { name: "Followers", path: "/followersChart" },
         ]
       : []),
   ];
@@ -28,11 +29,11 @@ const NavBar = () => {
   return (
     <nav className="topbar">
       <div className="topbar-inner">
-        <button className="brand" onClick={() => navigate("/home")}>
+        <button className="brand" onClick={() => navigate("/")}>
           Vacations
         </button>
         <div className="nav-links">
-          {pages.length > 1 && pages.map((page) => (
+          {pages.map((page) => (
             <button
               key={page.path}
               className={`nav-link ${location.pathname === page.path ? "active" : ""}`}
