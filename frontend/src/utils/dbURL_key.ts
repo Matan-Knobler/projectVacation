@@ -9,9 +9,12 @@ export const API_URL =
   process.env.REACT_APP_API_URL ??
   (process.env.NODE_ENV === "production" ? "" : "http://localhost:4000");
 
-// Sample vacations use Unsplash photo links; uploaded ones are files on our server.
-// For Unsplash, ask for an image just wide enough for where it's shown.
+// Sample vacations use Unsplash photo links; uploaded ones are on Cloudinary, or files
+// on our server in development. Ask for an image just wide enough for where it's shown.
 export const imageUrl = (image: string, width = 1200) => {
+  if (image.startsWith("https://res.cloudinary.com/")) {
+    return image.replace("/upload/", `/upload/c_limit,w_${width},f_auto,q_auto/`);
+  }
   if (/^https?:\/\//.test(image)) {
     return image.includes("images.unsplash.com")
       ? image.replace(/([?&])w=\d+/, `$1w=${width}`)

@@ -1,6 +1,6 @@
 import { NextFunction, Request, Response } from "express";
 import { ZodType } from "zod";
-import { removeImage } from "./Upload";
+import { removeImage } from "../utils/imageStore";
 
 // Checks the request body against a schema before the controller runs.
 // Bad input gets a 400 with the first problem; good input continues with

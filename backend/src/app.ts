@@ -23,8 +23,8 @@ export const createApp = () => {
     helmet({
       contentSecurityPolicy: {
         directives: {
-          // Sample vacation photos load from Unsplash; React sets inline styles
-          "img-src": ["'self'", "data:", "blob:", "https://images.unsplash.com"],
+          // Sample photos load from Unsplash and uploaded ones from Cloudinary; React sets inline styles
+          "img-src": ["'self'", "data:", "blob:", "https://images.unsplash.com", "https://res.cloudinary.com"],
           "style-src": ["'self'", "'unsafe-inline'"],
         },
       },
