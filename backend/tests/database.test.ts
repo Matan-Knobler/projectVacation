@@ -11,6 +11,11 @@ import { createApp } from "../src/app";
 // Use an empty database for them: they add users and vacations.
 const describeWithDb = process.env.TEST_DB ? describe : describe.skip;
 
+// An open pool keeps the test run from ending. afterAll doesn't run when every test
+// is skipped, so then it is closed right here.
+if (process.env.TEST_DB) afterAll(() => dal_mysql.close());
+else dal_mysql.close();
+
 describeWithDb("with a real database", () => {
   process.env.JWT_SECRET = "test-secret";
   const app = createApp();
@@ -38,7 +43,6 @@ describeWithDb("with a real database", () => {
     await tableLogic.createTables();
     await ensureAdmin(admin.email, admin.password);
   });
-  afterAll(() => dal_mysql.close());
 
   it("accepts the longest allowed values and rejects one letter more", async () => {
     const tooLong = await request(app).post("/auth/register").send({ ...user, firstName: user.firstName + "ד" });

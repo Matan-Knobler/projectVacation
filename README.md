@@ -30,7 +30,7 @@ A fullstack web app that turns a few days off into the longest possible break ar
 - Login and register are rate limited (20 attempts per 15 minutes)
 - Users only see follower counts, not which user follows which vacation
 - Login gives the same answer, in the same time, for an unknown email and a wrong password
-- Image uploads are limited to JPEG / PNG / WebP up to 5MB
+- Image uploads are limited to JPEG / PNG / WebP up to 5MB, and are kept on [Cloudinary](https://cloudinary.com), because the free server's disk is erased on every deploy
 
 ## Project structure
 
@@ -100,7 +100,7 @@ The repository is ready for [Render](https://render.com) with a MySQL-compatible
 
 1. Create a database and copy its host, port, user and password.
 2. On Render choose **New → Blueprint** and pick this repository. Render reads `render.yaml`.
-3. Fill in `DB_HOST`, `DB_PORT`, `DB_USER`, `DB_PASSWORD` and `DB_DATABASE`. `JWT_SECRET` is generated for you.
+3. Fill in `DB_HOST`, `DB_PORT`, `DB_USER`, `DB_PASSWORD` and `DB_DATABASE`. `JWT_SECRET` is generated for you. Add `CLOUDINARY_URL` to keep uploaded photos (without it they are lost on the next deploy).
 
 In production one Node service runs the API and also serves the built React app, so both share one address. On first start it creates the tables and loads the sample data. One-time changes to existing data are in `backend/src/logic/MigrationLogic.ts`: each runs once, on the first start after it was added.
 

@@ -28,6 +28,9 @@ services:
         sync: false
       - key: DB_DATABASE
         sync: false
+      # Where uploaded photos are kept: "API environment variable" in the Cloudinary console
+      - key: CLOUDINARY_URL
+        sync: false
       # The site's only admin account. Set these in the Render dashboard.
       - key: ADMIN_EMAIL
         sync: false

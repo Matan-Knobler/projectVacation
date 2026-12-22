@@ -14,9 +14,10 @@ import TicketCard, { dateFormat, daysOffText, hideBrokenImage, nightsBetween } f
 
 type VacationCardProps = {
   vacation: Vacation;
+  isFirst?: boolean;
 };
 
-const VacationCard: React.FC<VacationCardProps> = ({ vacation }) => {
+const VacationCard: React.FC<VacationCardProps> = ({ vacation, isFirst }) => {
   const isAdmin = useSelector((state: RootState) => state.auth.user?.level === 1);
   const isGuest = useSelector((state: RootState) => !state.auth.token);
   const navigate = useNavigate();
@@ -90,6 +91,7 @@ const VacationCard: React.FC<VacationCardProps> = ({ vacation }) => {
         imageSrc={imageUrl(vacation.image, 800)}
         actions={isAdmin ? adminButtons : followButton}
         onOpen={() => setDialog('details')}
+        isFirst={isFirst}
       />
 
       {dialog === 'details' && (

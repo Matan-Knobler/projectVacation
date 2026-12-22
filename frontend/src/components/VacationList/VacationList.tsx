@@ -28,7 +28,7 @@ const SORTS = {
 };
 type SortKey = keyof typeof SORTS;
 
-const ITEMS_PER_PAGE = 9;
+const ITEMS_PER_PAGE = 12;
 
 const VacationList = () => {
   const vacations = useSelector((state: RootState) => state.vacation.vacations);
@@ -128,8 +128,8 @@ const VacationList = () => {
     }
     return (
       <div className="vacationList">
-        {currentItems.map((vacation) => (
-          <VacationCard key={vacation.id} vacation={vacation} />
+        {currentItems.map((vacation, index) => (
+          <VacationCard key={vacation.id} vacation={vacation} isFirst={index < 3} />
         ))}
       </div>
     );

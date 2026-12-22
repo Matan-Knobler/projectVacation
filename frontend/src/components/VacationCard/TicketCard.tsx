@@ -12,6 +12,7 @@ type TicketCardProps = {
   imageSrc?: string;
   actions?: ReactNode; // what goes next to the price: follow button or admin buttons
   onOpen?: () => void; // open the full details
+  isFirst?: boolean; // near the top of the page, so its photo should load right away
 };
 
 // "2027-07-31" -> "31 Jul 2027"
@@ -53,6 +54,7 @@ const TicketCard = ({
   imageSrc,
   actions,
   onOpen,
+  isFirst = false,
 }: TicketCardProps) => {
   const hasDates = isDate(startDate) && isDate(endDate);
   const nights = hasDates ? nightsBetween(startDate, endDate) : 0;
@@ -63,7 +65,7 @@ const TicketCard = ({
     <article className="vacationCard">
       <div className="vacation_image" onClick={onOpen}>
         {imageSrc ? (
-          <img alt={name} src={imageSrc} loading="lazy" onError={hideBrokenImage} />
+          <img alt={name} src={imageSrc} loading={isFirst ? 'eager' : 'lazy'} onError={hideBrokenImage} />
         ) : (
           <span className="vacation_no_image">The photo shows here</span>
         )}
