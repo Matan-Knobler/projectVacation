@@ -2,6 +2,7 @@ import dotenv from "dotenv";
 import tableLogic from "./src/logic/MysqlTableLogic";
 import { seedIfEmpty } from "./src/logic/SeedLogic";
 import { ensureAdmin } from "./src/logic/AdminLogic";
+import { runMigrations } from "./src/logic/MigrationLogic";
 import { createApp } from "./src/app";
 
 dotenv.config();
@@ -33,6 +34,7 @@ tableLogic
   .then(async () => {
     console.log("Connected to database");
     if (await seedIfEmpty()) console.log("Loaded the sample data into the empty database");
+    await runMigrations(); // before ensureAdmin, which looks for a lowercase email
     const demoted = await ensureAdmin(process.env.ADMIN_EMAIL!, process.env.ADMIN_PASSWORD!);
     console.log(`Admin account is ready${demoted ? ` (removed admin rights from ${demoted} other user(s))` : ""}`);
     createApp().listen(PORT, () => console.log(`Server running on port ${PORT}`));

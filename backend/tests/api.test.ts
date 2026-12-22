@@ -75,7 +75,7 @@ describe("public vacation list", () => {
 describe("login", () => {
   it("sends user input to MySQL as a parameter, never inside the SQL", async () => {
     execute.mockResolvedValue([]);
-    const attack = "' OR 1=1 -- ";
+    const attack = "' or 1=1 -- ";
     const res = await request(app).post("/auth/login").send({ email: attack, password: "x" });
 
     expect(res.status).toBe(401);
