@@ -10,6 +10,8 @@ import VacationRoutes from "./routes/Vacation";
 import followerRoutes from "./routes/Follow";
 import { ASSETS_DIR } from "./middlewares/Upload";
 
+const API_PATHS = /^\/(auth|vacations|follows|assets|health)(\/|$)/;
+
 // Builds the Express app without starting it, so tests can use it directly.
 export const createApp = () => {
   const app = express();
@@ -55,8 +57,13 @@ export const createApp = () => {
     app.use("/static", express.static(path.join(siteDir, "static"), { maxAge: "1y", immutable: true }));
     app.use(express.static(siteDir, { index: false, maxAge: "1h" }));
     app.get("*", (req: Request, res: Response, next: NextFunction) => {
-      // Browser page loads get the app; API calls (Accept: json) fall through to 404
-      if (req.accepts(["json", "html"]) === "html") return res.sendFile(path.join(siteDir, "index.html"));
+      // Pages get the app. That includes programs that accept anything, like the ones
+      // that build a preview when a link is shared. API addresses, missing files
+      // (main.old.js) and calls that ask for JSON fall through to the 404 below.
+      const isPage = !API_PATHS.test(req.path) && !path.extname(req.path);
+      if (isPage && req.accepts(["html", "json"]) === "html") {
+        return res.sendFile(path.join(siteDir, "index.html"));
+      }
       next();
     });
   }
