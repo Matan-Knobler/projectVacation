@@ -69,6 +69,8 @@
   .nav-links {
     order: 3;
     flex-basis: 100%;
+    gap: 4px 20px;
+    flex-wrap: wrap;
   }
   .nav-user {
     margin-left: auto;

@@ -39,7 +39,7 @@ const Register = () => {
   };
 
   return (
-    <AuthLayout title="Create an account" subtitle="Sign up to follow the vacations you like.">
+    <AuthLayout title="Create an account" subtitle="Sign up to follow vacations and find them again later.">
       <form onSubmit={handleSubmit(submit)} noValidate>
         <div className="field-row">
           <div className="field">

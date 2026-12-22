@@ -45,6 +45,8 @@ h2,
 h3 {
   font-family: var(--font-display);
   font-weight: 400;
+  /* Young Serif's default digits are old-style: its 0 looks like the letter o */
+  font-variant-numeric: lining-nums;
   line-height: 1.15;
   margin: 0;
 }

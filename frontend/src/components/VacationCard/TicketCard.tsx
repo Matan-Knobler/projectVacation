@@ -1,5 +1,6 @@
 import React, { ReactNode } from 'react';
-import { destinationName } from '../../utils/format';
+import { destinationName, today } from '../../utils/format';
+import { daysOffNeeded } from '../../utils/daysOff';
 import './VacationCard.css';
 
 type TicketCardProps = {
@@ -33,6 +34,12 @@ export const hideBrokenImage = (e: React.SyntheticEvent<HTMLImageElement>) => {
   e.currentTarget.style.visibility = 'hidden';
 };
 
+// "Costs 5 days off work", or a happier line when it falls on free days only
+export const daysOffText = (start: string, end: string) => {
+  const count = daysOffNeeded(start.slice(0, 10), end.slice(0, 10));
+  return count === 0 ? 'No days off work needed' : `Costs ${count} ${count === 1 ? 'day' : 'days'} off work`;
+};
+
 const isDate = (value: string) => /^\d{4}-\d{2}-\d{2}/.test(value || '');
 
 // The look of a vacation, like a ticket: photo, destination, dates, tear line, price.
@@ -49,12 +56,17 @@ const TicketCard = ({
 }: TicketCardProps) => {
   const hasDates = isDate(startDate) && isDate(endDate);
   const nights = hasDates ? nightsBetween(startDate, endDate) : 0;
+  const ended = hasDates && endDate.slice(0, 10) < today();
   const name = destinationName(destination || '');
 
   return (
     <article className="vacationCard">
       <div className="vacation_image" onClick={onOpen}>
-        {imageSrc && <img alt={name} src={imageSrc} loading="lazy" onError={hideBrokenImage} />}
+        {imageSrc ? (
+          <img alt={name} src={imageSrc} loading="lazy" onError={hideBrokenImage} />
+        ) : (
+          <span className="vacation_no_image">The photo shows here</span>
+        )}
       </div>
 
       <div className="vacation_body">
@@ -76,11 +88,15 @@ const TicketCard = ({
                   {nights} {nights === 1 ? 'night' : 'nights'}
                 </span>
               )}
+              {ended && <span className="vacation_ended">Ended</span>}
             </>
           ) : (
             'Dates'
           )}
         </p>
+        {hasDates && !ended && endDate >= startDate && (
+          <p className="vacation_daysoff">{daysOffText(startDate, endDate)}</p>
+        )}
         <p className="vacation_description">{description || 'Description'}</p>
         {onOpen && (
           <button className="vacation_more" onClick={onOpen} aria-label={`Read more about ${name}`}>
@@ -94,7 +110,7 @@ const TicketCard = ({
 
       <div className="vacation_stub">
         <div className="vacation_price">
-          ${Number(price || 0).toLocaleString('en-US')}
+          {price ? `$${Number(price).toLocaleString('en-US')}` : 'Price'}
         </div>
         {actions}
       </div>

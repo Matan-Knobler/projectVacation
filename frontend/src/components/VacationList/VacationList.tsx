@@ -5,6 +5,7 @@ import { getVacationsAction } from '../../redux/VacationReducer';
 import { api } from '../../utils/dbURL_key';
 import VacationCard from '../VacationCard/VacationCard';
 import { Vacation } from '../../models/Vacation';
+import { today } from '../../utils/format';
 import './VacationList.css';
 
 interface Filters {
@@ -28,9 +29,6 @@ const SORTS = {
 type SortKey = keyof typeof SORTS;
 
 const ITEMS_PER_PAGE = 9;
-
-// Today as "YYYY-MM-DD", to compare with the vacation dates as plain strings
-const today = () => new Date().toLocaleDateString('en-CA');
 
 const VacationList = () => {
   const vacations = useSelector((state: RootState) => state.vacation.vacations);
@@ -68,7 +66,10 @@ const VacationList = () => {
     const now = today();
     const anyFilter = filters.favorites || filters.inProgress || filters.notStarted;
     const query = search.trim().toLowerCase();
+    const hasEnded = (vacation: Vacation) => vacation.endDate.slice(0, 10) < now;
     const matches = vacations.filter((vacation) => {
+      // Travelers have no use for a vacation that is over; the admin still manages it
+      if (!isAdmin && hasEnded(vacation)) return false;
       if (query && !vacation.destination.toLowerCase().includes(query)) return false;
       if (!anyFilter) return true;
       const start = vacation.startDate.slice(0, 10);
@@ -79,8 +80,10 @@ const VacationList = () => {
         (filters.notStarted && start > now)
       );
     });
-    return [...matches].sort(SORTS[sort].compare);
-  }, [vacations, filters, search, sort]);
+    const sorted = [...matches].sort(SORTS[sort].compare);
+    // For the admin, vacations that are over go to the end
+    return [...sorted.filter((v) => !hasEnded(v)), ...sorted.filter(hasEnded)];
+  }, [vacations, filters, search, sort, isAdmin]);
 
   const totalPages = Math.max(1, Math.ceil(filteredVacations.length / ITEMS_PER_PAGE));
   const page = Math.min(currentPage, totalPages); // stays valid after a delete
@@ -136,11 +139,11 @@ const VacationList = () => {
     <section className="vacations">
       <header className="vacations-header">
         <div>
-          <h1>All vacations</h1>
+          <h1>Vacations</h1>
           {!loading && (
             <p className="vacations-count">
               {filteredVacations.length}{' '}
-              {filteredVacations.length === 1 ? 'vacation' : 'vacations'}
+              {filteredVacations.length === 1 ? 'vacation' : 'vacations'}, each with the days off work it costs
             </p>
           )}
         </div>

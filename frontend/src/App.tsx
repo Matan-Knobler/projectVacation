@@ -3,30 +3,31 @@ import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-route
 import Login from './pages/Login/Login';
 import Register from './pages/Register/Register';
 import Home from './pages/Home/Home';
+import Planner from './pages/Planner/Planner';
 import NavBar from './components/NavBar/NavBar';
 import VacationForm from './components/VacationForm/VacationForm';
 import { useSelector } from 'react-redux';
 import { RootState } from './redux/Store';
 import FollowersGraph from './components/FollowersChart/FollowersChart';
 import Page404 from './pages/Page404/Page404';
+import Footer from './components/Footer/Footer';
 import Toaster from './components/Toaster/Toaster';
 import { usePageTitle } from './utils/usePageTitle';
 
 const Layout = () => {
   const location = useLocation();
-  const hideNavBar = ["/login", "/register"].includes(location.pathname);
+  const isAuthPage = ["/login", "/register"].includes(location.pathname);
   const token = useSelector((state: RootState) => state.auth.token);
   const isAdmin = useSelector((state: RootState) => state.auth.user?.level);
   usePageTitle();
 
   return (
     <div className='app'>
-      {!hideNavBar && <NavBar />}
+      {!isAuthPage && <NavBar />}
       <div className='main'>
         <main>
           <Routes>
-            {/* The vacations page is open to everyone, so it is also the front page */}
-            <Route path="/" element={<Navigate to="/home" />} />
+            <Route path="/" element={<Planner />} />
             <Route
               path="/login"
               element={token ? <Navigate to="/home" /> : <Login />}
@@ -60,6 +61,7 @@ const Layout = () => {
           </Routes>
         </main>
       </div>
+      {!isAuthPage && <Footer />}
       <Toaster />
     </div>
   );

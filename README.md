@@ -2,10 +2,12 @@
 
 [![CI](https://github.com/Matan-Knobler/projectVacation/actions/workflows/ci.yml/badge.svg)](https://github.com/Matan-Knobler/projectVacation/actions/workflows/ci.yml)
 
-A fullstack web app for browsing and following vacation deals, built as the final project of the John Bryce Fullstack Developer course.
+A fullstack web app that turns a few days off into the longest possible break around the holidays in Israel, with sample vacations to browse and follow. Built as the final project of the John Bryce Fullstack Developer course.
 
 ## Features
 
+- Days-off planner: choose how many days off you have and get the longest breaks of the coming year, each with a Google Flights search from Tel Aviv. It runs in the browser, using its built-in Hebrew calendar, and the holidays are tested against [Hebcal](https://www.hebcal.com) for 2026–2045
+- Every vacation shows how many days off work it costs; vacations that are over are hidden from travelers
 - User registration and login with JWT authentication and bcrypt password hashing
 - Anyone can browse the vacations without an account; liking one asks the visitor to log in or sign up
 - Users can browse vacations, search by destination, sort them, filter them (following, happening now, upcoming), open the full details and follow or unfollow the ones they like
@@ -61,6 +63,8 @@ The sample data in `DataBase/` includes a demo account for looking around:
 There is no admin in the sample data. The server creates the only admin account on every start from the `ADMIN_EMAIL` and `ADMIN_PASSWORD` environment variables (set them in `backend/.env` locally, or in the hosting settings), and any other user that is an admin becomes a regular user.
 
 ## Tests
+
+The frontend tests (`cd frontend && npm test`) cover the holidays, the planner and the vacation list.
 
 The backend has API tests (Jest + Supertest) that run without a database: authentication, admin-only routes, SQL injection, validation and follows. GitHub Actions runs them, plus the frontend build, on every push.
 

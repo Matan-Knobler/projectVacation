@@ -43,12 +43,24 @@
   font-variant-numeric: tabular-nums;
 }
 
-.vacation_nights {
+.vacation_nights,
+.vacation_ended {
   padding: 1px 8px;
   border-radius: var(--radius-sm);
   background: var(--sun-soft);
   color: var(--ink);
   font-size: 13px;
+  font-weight: 600;
+}
+
+.vacation_ended {
+  background: var(--line);
+}
+
+/* What the trip costs in days off work */
+.vacation_daysoff {
+  margin: 8px 0 0;
+  font-size: 15px;
   font-weight: 600;
 }
 
@@ -103,7 +115,7 @@
 .vacation_price {
   font: 400 28px var(--font-display);
   letter-spacing: -0.01em;
-  font-variant-numeric: tabular-nums;
+  font-variant-numeric: lining-nums tabular-nums;
 }
 
 .vacation_admin {
@@ -195,7 +207,7 @@
 }
 
 .vacation_more {
-  margin-top: 6px;
+  min-height: 40px;
   padding: 0;
   border: 0;
   background: none;
@@ -259,6 +271,11 @@
   margin: 14px 0 0;
   color: var(--ink-soft);
   line-height: 1.6;
+}
+
+.details-flights {
+  margin-top: 18px;
+  text-decoration: none;
 }
 
 .details .vacation_stub {

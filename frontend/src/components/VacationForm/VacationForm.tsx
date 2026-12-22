@@ -8,7 +8,7 @@ import { RootState, store } from '../../redux/Store';
 import { Vacation } from '../../models/Vacation';
 import TicketCard from '../VacationCard/TicketCard';
 import { toast } from '../../utils/toast';
-import { destinationName } from '../../utils/format';
+import { destinationName, today } from '../../utils/format';
 import './VacationForm.css';
 
 interface VacationFormData {
@@ -118,7 +118,7 @@ const VacationForm: React.FC = () => {
         <p className="vacation-form-intro">
           {isEdit
             ? 'Change any detail. Travelers see the update right away.'
-            : 'Fill in the details. The card on the right shows how travelers will see it.'}
+            : 'Fill in the details. The preview shows the card travelers will see.'}
         </p>
 
         <form onSubmit={handleSubmit(submit)} noValidate>
@@ -149,8 +149,17 @@ const VacationForm: React.FC = () => {
           <div className="field-row">
             <div className="field">
               <label htmlFor="vf-start">Start date</label>
-              <input id="vf-start" {...register('startDate', { required: true })} type="date" />
-              {errors.startDate && <p className="error">Pick a start date</p>}
+              <input
+                id="vf-start"
+                {...register('startDate', {
+                  required: 'Pick a start date',
+                  // An existing vacation can still be edited after it started
+                  validate: (start) => isEdit || start >= today() || "Start date can't be in the past",
+                })}
+                type="date"
+                min={isEdit ? undefined : today()}
+              />
+              {errors.startDate && <p className="error">{errors.startDate.message}</p>}
             </div>
             <div className="field">
               <label htmlFor="vf-end">End date</label>

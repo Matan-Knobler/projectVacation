@@ -5,11 +5,12 @@ import { Vacation } from '../../models/Vacation';
 import { RootState, store } from '../../redux/Store';
 import { deleteVacationAction } from '../../redux/VacationReducer';
 import { api, imageUrl } from '../../utils/dbURL_key';
-import { destinationName } from '../../utils/format';
+import { destinationName, today } from '../../utils/format';
+import { flightsUrl } from '../../utils/flights';
 import { toast } from '../../utils/toast';
 import { FollowVacation } from '../../Hooks/followhook';
 import Dialog from '../Dialog/Dialog';
-import TicketCard, { dateFormat, hideBrokenImage, nightsBetween } from './TicketCard';
+import TicketCard, { dateFormat, daysOffText, hideBrokenImage, nightsBetween } from './TicketCard';
 
 type VacationCardProps = {
   vacation: Vacation;
@@ -42,7 +43,7 @@ const VacationCard: React.FC<VacationCardProps> = ({ vacation }) => {
   };
 
   const handleFollow = async () => {
-    // A guest can see the likes but needs an account to add one
+    // A guest can see the follower counts but needs an account to follow
     if (isGuest) {
       setDialog('signIn');
       return;
@@ -107,7 +108,20 @@ const VacationCard: React.FC<VacationCardProps> = ({ vacation }) => {
                 {nights} {nights === 1 ? 'night' : 'nights'}
               </span>
             </p>
+            {vacation.startDate.slice(0, 10) > today() && (
+              <p className="vacation_daysoff">{daysOffText(vacation.startDate, vacation.endDate)}</p>
+            )}
             <p className="details-description">{vacation.description}</p>
+            {vacation.startDate.slice(0, 10) > today() && (
+              <a
+                className="btn btn-secondary details-flights"
+                href={flightsUrl(vacation.destination, vacation.startDate, vacation.endDate)}
+                target="_blank"
+                rel="noreferrer"
+              >
+                Find flights for these dates
+              </a>
+            )}
           </div>
           <div className="vacation_perforation" aria-hidden="true" />
           <div className="vacation_stub">
@@ -119,8 +133,8 @@ const VacationCard: React.FC<VacationCardProps> = ({ vacation }) => {
 
       {dialog === 'signIn' && (
         <Dialog labelledBy={`sign-in-${vacation.id}`} onClose={close}>
-          <h2 id={`sign-in-${vacation.id}`}>Log in to like {name}</h2>
-          <p>Your likes are saved to your account, so you need one first.</p>
+          <h2 id={`sign-in-${vacation.id}`}>Log in to follow {name}</h2>
+          <p>The vacations you follow are saved to your account, so you need one first.</p>
           <div className="dialog-actions">
             <button className="btn btn-secondary" onClick={() => navigate('/register')}>
               Sign up
