@@ -1,5 +1,6 @@
 import jwt from "jsonwebtoken";
 import { Request, Response, NextFunction } from "express";
+import { getUserLevel } from "../logic/UserLogic";
 
 export interface TokenPayload {
   id: number;
@@ -53,13 +54,21 @@ export const validateId = (req: Request, res: Response, next: NextFunction) => {
 };
 
 // Must run after verifyToken. Only lets admins (level 1) through.
-export const verifyAdmin = (
+// A token stays valid for a day, so the level inside it can be out of date.
+// The database has the last word: a demoted admin loses access right away.
+export const verifyAdmin = async (
   req: AuthRequest,
   res: Response,
   next: NextFunction
 ) => {
-  if (req.user?.level !== 1) {
-    return res.status(403).json({ error: "Admin access required" });
+  try {
+    // A regular user's token is refused without asking the database
+    const isAdmin = req.user?.level === 1 && (await getUserLevel(req.user.id)) === 1;
+    if (!isAdmin) {
+      return res.status(403).json({ error: "Admin access required" });
+    }
+    next();
+  } catch (err) {
+    next(err); // Express 4 doesn't catch errors from async middleware by itself
   }
-  next();
 };

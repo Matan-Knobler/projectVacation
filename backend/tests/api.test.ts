@@ -24,6 +24,9 @@ const adminToken = tokenFor(2, 1);
 
 beforeEach(() => execute.mockReset());
 
+// Admin routes first ask the database for the user's current level
+const adminCheck = () => execute.mockResolvedValueOnce([{ level: 1 }]);
+
 describe("authentication", () => {
   it("rejects a like from a guest without a token", async () => {
     const res = await request(app).post("/follows/3");
@@ -113,6 +116,7 @@ describe("admin-only routes", () => {
   });
 
   it("lets an admin delete a vacation", async () => {
+    adminCheck();
     execute
       .mockResolvedValueOnce([{ id: 5, image: "https://images.unsplash.com/photo-1" }])
       .mockResolvedValueOnce({ affectedRows: 1 });
@@ -140,7 +144,10 @@ describe("vacation validation", () => {
     price: "900",
   };
 
-  beforeEach(() => execute.mockResolvedValueOnce([{ id: 5, image: "old.jpg" }]));
+  beforeEach(() => {
+    adminCheck();
+    execute.mockResolvedValueOnce([{ id: 5, image: "old.jpg" }]);
+  });
 
   it("rejects an end date before the start date", async () => {
     const res = await send({ ...valid, endDate: "2027-04-01" });
@@ -153,7 +160,7 @@ describe("vacation validation", () => {
     expect(res.status).toBe(400);
   });
 
-  it("rejects a destination that another vacation already uses", async () => {
+  it("rejects a destination and start date that another vacation already uses", async () => {
     execute.mockResolvedValueOnce([{ id: 9, destination: "Lisbon" }]);
     const res = await send(valid);
     expect(res.status).toBe(409);
@@ -191,6 +198,7 @@ describe("registration", () => {
 
 describe("image upload", () => {
   it("saves the file with an image extension, not the one from its name", async () => {
+    adminCheck();
     execute
       .mockResolvedValueOnce([{ id: 5, image: "https://images.unsplash.com/photo-1" }]) // existing
       .mockResolvedValueOnce([]) // no other vacation with this destination

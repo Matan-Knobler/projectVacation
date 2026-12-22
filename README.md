@@ -21,12 +21,13 @@ A fullstack web app for browsing and following vacation deals, built as the fina
 ## Security
 
 - All SQL queries are parameterized (`?` placeholders), so user input can't change a query
-- Admin-only routes are checked on the server (`verifyAdmin` middleware), not only hidden in the UI
+- Admin-only routes are checked on the server (`verifyAdmin` middleware), not only hidden in the UI. The admin level is read from the database on every admin request, so a demoted admin loses access right away
+- Everything a visitor sends is checked against a zod schema (type, length, dates); bad input gets a 400 with a clear message
 - The user id for follow / unfollow comes from the verified token, not from the URL
 - Tokens expire after one day; an expired token logs the user out
 - Login and register are rate limited (20 attempts per 15 minutes)
 - Users only see follower counts, not which user follows which vacation
-- Login gives the same answer for an unknown email and a wrong password
+- Login gives the same answer, in the same time, for an unknown email and a wrong password
 - Image uploads are limited to JPEG / PNG / WebP up to 5MB
 
 ## Project structure
@@ -43,6 +44,7 @@ DataBase/   MySQL table definitions and sample vacations
 | --- | --- | --- | --- |
 | POST | `/auth/register` | public | Create a user |
 | POST | `/auth/login` | public | Log in, returns user + JWT |
+| GET | `/health` | public | Server status and the commit that is running |
 | GET | `/vacations` | public | List all vacations, each with `followersCount` and `isFollowing` (always `false` without a token) |
 | POST | `/vacations` | admin | Add a vacation (multipart, with `image`) |
 | PUT | `/vacations/:id` | admin | Edit a vacation (new `image` is optional) |
@@ -62,7 +64,7 @@ There is no admin in the sample data. The server creates the only admin account 
 
 ## Tests
 
-The backend has API tests (Jest + Supertest) that run without a database: authentication, admin-only routes, SQL injection, validation and follows. GitHub Actions runs them, plus the frontend build, on every push.
+The backend has API tests (Jest + Supertest): authentication, admin-only routes, SQL injection, validation and follows. Most run without a database. The ones in `tests/database.test.ts` need a real, empty MySQL database (set the `DB_*` variables) and run only when `TEST_DB=1`. GitHub Actions runs all of them, plus the frontend build, on every push.
 
 ```
 cd backend
@@ -97,6 +99,8 @@ The repository is ready for [Render](https://render.com) with a MySQL-compatible
 3. Fill in `DB_HOST`, `DB_PORT`, `DB_USER`, `DB_PASSWORD` and `DB_DATABASE`. `JWT_SECRET` is generated for you.
 
 In production one Node service runs the API and also serves the built React app, so both share one address. On first start it creates the tables and loads the sample data.
+
+To check which version is live, open `/health`: `commit` should match the latest commit on `main`.
 
 ## Credits
 

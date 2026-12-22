@@ -15,6 +15,11 @@ const pool = mysql.createPool({
   // Cloud databases (like TiDB Cloud) only accept encrypted connections
   ssl: process.env.DB_SSL === "true" ? { minVersion: "TLSv1.2", rejectUnauthorized: true } : undefined,
   multipleStatements: false,
+  // TiDB Cloud drops a connection that was idle for about 5 minutes, and the next
+  // query on it fails. Closing idle connections ourselves after a minute avoids that.
+  maxIdle: 2,
+  idleTimeout: 60_000,
+  enableKeepAlive: true,
 });
 
 // Runs a parameterized query. Values are passed separately from the SQL
@@ -31,6 +36,10 @@ const execute = (sql: string, params: unknown[] = []): Promise<any> => {
   });
 };
 
+// Closes all connections, so a test run can end
+const close = () => pool.promise().end();
+
 export default {
   execute,
+  close,
 };

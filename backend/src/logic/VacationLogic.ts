@@ -61,9 +61,9 @@ export const deleteVacation = async (id: number): Promise<boolean> => {
   return result.affectedRows > 0;
 };
 
-export const getVacationByDestination = async (destination: string) => {
-  const sql = `SELECT * FROM vacations WHERE destination = ?`;
-  return await dal_mysql.execute(sql, [destination]);
+export const getVacationByTrip = async (destination: string, startDate: string) => {
+  const sql = `SELECT * FROM vacations WHERE destination = ? AND startDate = ?`;
+  return await dal_mysql.execute(sql, [destination, startDate]);
 };
 
 export const getVacationById = async (id: number): Promise<Vacation | undefined> => {
