@@ -32,7 +32,10 @@ export const createApp = () => {
   );
   app.use(compression()); // the site's JavaScript goes out at about a third of its size
   app.use(helmet.crossOriginResourcePolicy({ policy: "cross-origin" }));
-  app.use(cors({ origin: process.env.CLIENT_URL || "http://localhost:3000" }));
+  // The addresses the site runs on, separated by commas. The browser remembers the
+  // answer, so it doesn't ask for permission before every request.
+  const sites = (process.env.CLIENT_URL || "http://localhost:3000").split(",").map((url) => url.trim());
+  app.use(cors({ origin: sites, maxAge: 7200 }));
   app.use(express.json({ limit: "100kb" }));
   app.use(express.urlencoded({ extended: true }));
   // Every upload gets a new unique name, so a browser can keep it for good
@@ -48,8 +51,8 @@ export const createApp = () => {
   app.use("/vacations", VacationRoutes);
   app.use("/follows", followerRoutes);
 
-  // In production the same server also serves the built React app,
-  // so the site and the API share one address.
+  // The live site has its own address (see render.yaml). This server also serves it,
+  // so links to the old address keep working.
   const siteDir = path.resolve(process.cwd(), "../frontend/build");
   if (fs.existsSync(path.join(siteDir, "index.html"))) {
     // Files in /static have a hash of their content in the name (main.3172fff3.js):

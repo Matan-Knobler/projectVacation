@@ -72,6 +72,8 @@ const en = {
   noVacations: "No vacations yet.",
   noMatch: (search: string) => `No vacations match “${search}”. Try another destination.`,
   noMatchFilters: "No vacations match these filters. Turn a filter off to see more.",
+  waking: "The free server is waking up. This can take up to a minute.",
+  wakingHint: "Meanwhile, plan your days off",
   loadFailed: "Could not load the vacations. Try again in a minute.",
   pages: "Pages",
   previous: "Previous",
